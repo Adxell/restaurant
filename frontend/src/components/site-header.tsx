@@ -22,11 +22,11 @@ export const SiteHeader = () => {
 
   return (
     <header className="border-b">
-      <div className="mx-auto flex h-14 max-w-5xl items-center gap-2 px-4">
+      <div className="mx-auto flex h-14 max-w-5xl items-center gap-1 px-4 sm:gap-2">
         <Link to="/" className="mr-auto font-semibold">
           Restaurant
         </Link>
-        <Button variant="ghost" asChild>
+        <Button variant="ghost" className="max-[380px]:hidden" asChild>
           <Link to="/menu">Menu</Link>
         </Button>
         {me.data?.role === 'admin' ? (

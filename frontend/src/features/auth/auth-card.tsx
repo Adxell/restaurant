@@ -1,10 +1,12 @@
 import type { ReactNode } from 'react'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { useCart } from '@/features/cart/cart'
+import { usePageTitle } from '@/hooks/use-page-title'
 
 type Props = { title: string; redirect?: string; footer: ReactNode; children: ReactNode }
 
 export const AuthCard = ({ title, redirect, footer, children }: Props) => {
+  usePageTitle(title)
   const isOrdering = useCart().length > 0 && redirect === '/cart'
   return (
     <Card className="mx-auto w-full max-w-md">

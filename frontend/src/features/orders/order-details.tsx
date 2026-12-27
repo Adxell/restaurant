@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
 import { Price } from '@/features/menu/price'
+import { usePageTitle } from '@/hooks/use-page-title'
 import { useReturnFocus } from '@/hooks/use-return-focus'
 import { ApiError } from '@/lib/api'
 import { formatDateTime } from '@/lib/dates'
@@ -59,6 +60,7 @@ export const OrderDetails = ({ orderId }: { orderId: string }) => {
 }
 
 const Details = ({ order }: { order: Order }) => {
+  usePageTitle(`Order #${order.id}`)
   const [cancelling, setCancelling] = useState(false)
   return (
     <article className="space-y-6">

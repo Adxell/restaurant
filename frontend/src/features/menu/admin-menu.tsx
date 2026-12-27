@@ -9,6 +9,7 @@ import { RemoveDialog } from '@/components/remove-dialog'
 import { RowActions } from '@/components/row-actions'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
+import { usePageTitle } from '@/hooks/use-page-title'
 import { formatCents } from '@/lib/money'
 import { adminItemsQuery, type MenuItem, refreshMenu, removeItem, setItemAvailable } from './api'
 import { ItemForm } from './item-form'
@@ -16,6 +17,7 @@ import { ItemForm } from './item-form'
 const column = createColumnHelper<typeof features, MenuItem>()
 
 export const AdminMenu = () => {
+  usePageTitle('Menu items')
   const queryClient = useQueryClient()
   const items = useQuery(adminItemsQuery)
   const [editing, setEditing] = useState<MenuItem | 'new' | null>(null)

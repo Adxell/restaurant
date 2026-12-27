@@ -2,6 +2,7 @@ import { useInfiniteQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { QueryError } from '@/components/query-error'
 import { Button } from '@/components/ui/button'
+import { usePageTitle } from '@/hooks/use-page-title'
 import { formatDateTime } from '@/lib/dates'
 import { formatCents } from '@/lib/money'
 import { myOrdersQuery } from './api'
@@ -10,6 +11,7 @@ import { OutOfDate } from './out-of-date'
 import { StatusBadge } from './status'
 
 export const MyOrders = () => {
+  usePageTitle('Your orders')
   const query = useInfiniteQuery(myOrdersQuery)
   const orders = query.data?.pages.flatMap((page) => page.orders)
   return (

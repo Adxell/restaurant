@@ -6,6 +6,7 @@ import { DataTable, type features } from '@/components/data-table'
 import { FormError } from '@/components/form-error'
 import { QueryError } from '@/components/query-error'
 import { Button } from '@/components/ui/button'
+import { usePageTitle } from '@/hooks/use-page-title'
 import { formatDateTime } from '@/lib/dates'
 import { formatCents } from '@/lib/money'
 import { cn } from '@/lib/utils'
@@ -40,6 +41,7 @@ const blocksOnPhones = cn(
 const column = createColumnHelper<typeof features, Order>()
 
 export const AdminOrders = ({ filter }: { filter: OrderFilter }) => {
+  usePageTitle('Orders')
   const oldestFirst = filter !== 'all' && !statusesOf(filter).some(isFinal)
   const query = useInfiniteQuery(adminOrdersQuery(statusesOf(filter), oldestFirst))
   const orders = useMemo(() => query.data?.pages.flatMap((page) => page.orders), [query.data])

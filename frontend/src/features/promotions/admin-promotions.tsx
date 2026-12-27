@@ -11,6 +11,7 @@ import { RowActions } from '@/components/row-actions'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { adminItemsQuery, refreshMenu } from '@/features/menu/api'
+import { usePageTitle } from '@/hooks/use-page-title'
 import { formatDateTime } from '@/lib/dates'
 import { formatCents } from '@/lib/money'
 import { type Group, groupsQuery, type Promotion, promotionsQuery, removeGroup, removePromotion } from './api'
@@ -46,6 +47,7 @@ const statusBadges = {
 const promotionColumn = createColumnHelper<typeof features, Promotion>()
 
 const Promotions = () => {
+  usePageTitle('Promotions')
   const queryClient = useQueryClient()
   const promotions = useQuery(promotionsQuery)
   const groups = useQuery(groupsQuery)
@@ -159,6 +161,7 @@ const Promotions = () => {
 const groupColumn = createColumnHelper<typeof features, Group>()
 
 const Groups = () => {
+  usePageTitle('Promotion groups')
   const queryClient = useQueryClient()
   const groups = useQuery(groupsQuery)
   const [editing, setEditing] = useState<Group | 'new' | null>(null)

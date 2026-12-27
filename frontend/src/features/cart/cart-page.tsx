@@ -8,11 +8,13 @@ import { Price } from '@/features/menu/price'
 import { lineTotal, placeOrder, quoteQuery } from '@/features/orders/api'
 import { LineDetails } from '@/features/orders/line-details'
 import { OrderTotals } from '@/features/orders/order-totals'
+import { usePageTitle } from '@/hooks/use-page-title'
 import { ApiError } from '@/lib/api'
 import { formatCents } from '@/lib/money'
 import { cart, maxQuantity, type Product, productKey, useCart } from './cart'
 
 export const CartPage = () => {
+  usePageTitle('Your cart')
   const lines = useCart()
   const quote = useQuery(quoteQuery(lines))
   const queryClient = useQueryClient()

@@ -96,6 +96,7 @@ test('orders from the menu, and confirms again when the price changed', async ()
   await screen.findByRole('heading', { name: 'Order #7' })
 
   expect(router.state.location.pathname).toBe('/orders/7')
+  expect(document.title).toBe('Order #7 · Restaurant')
   const placed = calls.filter(({ request }) => request === 'POST /orders')
   const lines = [{ menu_item_id: 1, quantity: 2 }]
   expect(placed.map(({ body }) => body)).toMatchObject([

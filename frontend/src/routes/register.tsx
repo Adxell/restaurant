@@ -11,6 +11,7 @@ const Register = () => {
   return (
     <AuthCard
       title="Create an account"
+      redirect={search.redirect}
       footer={
         <>
           Already have an account?

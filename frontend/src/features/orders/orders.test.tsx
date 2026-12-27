@@ -156,8 +156,10 @@ test("an unavailable item blocks the order until it's removed", async () => {
 
 test('visitors log in to see their cart, and admins cannot order', async () => {
   role = null
+  cart.set({ menu_item_id: 1 }, 1)
   const router = open('/cart')
   await button('Log in')
+  await screen.findByText(/Your cart is saved/)
   expect(router.state.location.search).toEqual({ redirect: '/cart' })
   cleanup()
 

@@ -11,6 +11,7 @@ const Login = () => {
   return (
     <AuthCard
       title="Log in"
+      redirect={search.redirect}
       footer={
         <>
           New here?

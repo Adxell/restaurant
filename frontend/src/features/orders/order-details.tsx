@@ -40,7 +40,7 @@ export const OrderDetails = ({ orderId }: { orderId: string }) => {
   })
   return (
     <div className="mx-auto max-w-2xl space-y-4">
-      <Link to="/orders" className="inline-flex items-center gap-1.5 text-sm underline-offset-4 hover:underline">
+      <Link to="/orders" className="-mt-2 inline-flex items-center gap-1.5 py-2 text-sm underline-offset-4 hover:underline">
         <ArrowLeftIcon className="size-4" /> Your orders
       </Link>
       {query.data ? (

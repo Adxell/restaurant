@@ -10,6 +10,8 @@ export const EditDialog = ({ title, onClose, children }: { title: string; onClos
         aria-describedby={undefined}
         className="max-h-[calc(100svh-2rem)] overflow-y-auto"
         onCloseAutoFocus={returnFocus}
+        // A stray click would lose what was typed.
+        onInteractOutside={(e) => e.preventDefault()}
       >
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>

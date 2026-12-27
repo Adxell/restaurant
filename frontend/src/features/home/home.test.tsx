@@ -83,3 +83,13 @@ test('still leads to the menu when the dishes cannot be loaded', async () => {
   await screen.findByRole('heading', { level: 1, name: 'Menu' })
   expect(router.state.location.pathname).toBe('/menu')
 })
+
+test('links only to the sections that are on the page', async () => {
+  menu = { items: [], combos: [] }
+  open()
+  await screen.findByRole('heading', { level: 1 })
+  await vi.waitFor(() => expect(screen.queryByRole('link', { name: 'Ingredients' })).toBeNull())
+  expect(screen.queryByRole('link', { name: 'Special dishes' })).toBeNull()
+  expect(screen.queryByRole('link', { name: 'See what’s in it' })).toBeNull()
+  expect(screen.getAllByRole('link', { name: 'How to order' })).toHaveLength(2)
+})

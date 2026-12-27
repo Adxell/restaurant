@@ -24,7 +24,7 @@ const steps = [
 
 export const Steps = () => (
   <section id="steps" aria-labelledby="steps-title" className="relative isolate overflow-hidden bg-section">
-    <Drawing name="pan" className="top-10 -left-24 w-[26rem] max-sm:-left-40 xl:left-[2%]" />
+    <Drawing name="pan" className="-bottom-20 -left-36 w-72 lg:top-10 lg:bottom-auto lg:-left-24 lg:w-[26rem] xl:left-[2%]" />
     <div className={`${section} py-20 text-center sm:py-28`}>
       <h2 id="steps-title" className={title}>
         From menu to kitchen

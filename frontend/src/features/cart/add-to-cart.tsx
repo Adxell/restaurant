@@ -3,15 +3,16 @@ import { Button } from '@/components/ui/button'
 import { useMe } from '@/features/auth/api'
 import { cart, maxQuantity, type Product, productKey, useCart } from './cart'
 
-type Props = { product: Product; name: string; isAvailable: boolean }
+type Props = { product: Product; name: string; isAvailable: boolean; className?: string }
 
-export const AddToCart = ({ product, name, isAvailable }: Props) => {
+export const AddToCart = ({ product, name, isAvailable, className }: Props) => {
   const me = useMe()
   const quantity = useCart().find((line) => productKey(line) === productKey(product))?.quantity ?? 0
   if (!isAvailable || me.data?.role === 'admin') return null
   return (
     <div className="flex items-center gap-3">
       <Button
+        className={className}
         aria-label={`Add ${name} to cart`}
         disabled={quantity >= maxQuantity}
         onClick={() => cart.set(product, quantity + 1)}

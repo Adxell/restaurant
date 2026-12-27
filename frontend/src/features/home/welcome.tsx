@@ -32,10 +32,10 @@ export const Welcome = () => (
         prepared and ready.
       </p>
       <div className="mt-8 flex flex-wrap gap-4">
-        <Button variant="dark" className={wideButton} asChild>
+        <Button className={wideButton} asChild>
           <Link to="/menu">Menu</Link>
         </Button>
-        <Button className={wideButton} asChild>
+        <Button variant="dark" className={wideButton} asChild>
           <Link to="/" hash="steps">
             How to order
           </Link>

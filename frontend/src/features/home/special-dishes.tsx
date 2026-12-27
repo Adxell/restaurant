@@ -4,13 +4,14 @@ import type { Combo, MenuItem } from '@/features/menu/api'
 import { DishPhoto } from '@/features/menu/dish-photo'
 import { ComboCard, grid, ItemCard } from '@/features/menu/menu-list'
 import { formatCents } from '@/lib/money'
+import { isSpecial } from './sections'
 import { section, title } from './styles'
 
 const DishCard = ({ item }: { item: MenuItem }) => (
   <li className="relative mt-16 flex flex-col items-center rounded-[2.5rem_0.75rem_2.5rem_0.4rem] border-2 border-white px-3 pb-6 sm:px-5 sm:pb-8 text-center transition-colors hover:bg-white has-focus-visible:ring-3 has-focus-visible:ring-ring/50">
     <div className="relative -mt-16 w-28 sm:w-40">
       <DishPhoto image={item.image} className="aspect-square overflow-hidden rounded-full [&>img]:scale-125" />
-      <span className="absolute top-2 -right-5 sm:top-4 sm:-right-4 flex size-13 items-center justify-center rounded-full bg-foreground text-[0.8rem] sm:size-14 sm:text-sm font-semibold text-background tabular-nums shadow-lg">
+      <span className="absolute top-2 -right-2 flex h-12 min-w-12 items-center justify-center rounded-full bg-foreground px-1 text-xs font-semibold sm:top-4 sm:-right-4 sm:h-14 sm:min-w-14 sm:px-1.5 sm:text-[0.8rem] text-background tabular-nums shadow-lg">
         {formatCents(item.price_cents - (item.promotion?.discount_cents ?? 0))}
       </span>
     </div>
@@ -29,7 +30,7 @@ const DishCard = ({ item }: { item: MenuItem }) => (
 
 export const SpecialDishes = ({ items }: { items: MenuItem[] }) => {
   const dishes = items
-    .filter((item) => item.is_available)
+    .filter(isSpecial)
     .toSorted((a, b) => Number(Boolean(b.image)) - Number(Boolean(a.image)))
     .slice(0, 4)
   if (dishes.length === 0) return null

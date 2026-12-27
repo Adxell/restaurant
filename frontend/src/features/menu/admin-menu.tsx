@@ -70,7 +70,12 @@ export const AdminMenu = () => {
       ) : items.data.items.length === 0 ? (
         <p className="text-muted-foreground">No items yet. Add the first one.</p>
       ) : (
-        <DataTable columns={columns} data={items.data.items} getRowId={(item) => String(item.id)} />
+        <DataTable
+          columns={columns}
+          data={items.data.items}
+          getRowId={(item) => String(item.id)}
+          className="max-md:[&_td:first-child]:col-span-2"
+        />
       )}
 
       {editing && (
@@ -95,7 +100,10 @@ const AvailabilitySwitch = ({ item }: { item: MenuItem }) => {
   const queryClient = useQueryClient()
   const mutation = useMutation({ mutationFn: setItemAvailable, onSettled: () => refreshMenu(queryClient) })
   return (
-    <>
+    <div className="flex flex-wrap items-center gap-2 max-md:justify-end">
+      <span aria-hidden className="md:hidden">
+        Available
+      </span>
       <Switch
         aria-label={`${item.name} is available`}
         checked={mutation.isPending ? mutation.variables.is_available : item.is_available}
@@ -107,6 +115,6 @@ const AvailabilitySwitch = ({ item }: { item: MenuItem }) => {
           Not saved
         </p>
       )}
-    </>
+    </div>
   )
 }

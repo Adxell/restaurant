@@ -131,7 +131,12 @@ const Promotions = () => {
             {section.description && (
               <p className="text-sm break-words whitespace-pre-line text-muted-foreground">{section.description}</p>
             )}
-            <DataTable columns={columns} data={section.promotions} getRowId={(p) => String(p.id)} />
+            <DataTable
+              columns={columns}
+              data={section.promotions}
+              getRowId={(p) => String(p.id)}
+              className="max-md:[&_td:nth-child(-n+3)]:col-span-2 max-md:[&_td:nth-child(5)]:text-right"
+            />
           </section>
         ))
       )}
@@ -202,7 +207,12 @@ const Groups = () => {
       ) : groups.data.groups.length === 0 ? (
         <p className="text-muted-foreground">No groups yet. Groups keep related promotions together.</p>
       ) : (
-        <DataTable columns={columns} data={groups.data.groups} getRowId={(group) => String(group.id)} />
+        <DataTable
+          columns={columns}
+          data={groups.data.groups}
+          getRowId={(group) => String(group.id)}
+          className="max-md:[&_td]:col-span-2"
+        />
       )}
       {editing && (
         <EditDialog title={editing === 'new' ? 'Add group' : 'Edit group'} onClose={() => setEditing(null)}>

@@ -4,6 +4,7 @@ import type { Combo, MenuItem } from '@/features/menu/api'
 import { DishPhoto } from '@/features/menu/dish-photo'
 import { ComboCard, grid, ItemCard } from '@/features/menu/menu-list'
 import { formatCents } from '@/lib/money'
+import { isSpecial } from './sections'
 import { section, title } from './styles'
 
 const DishCard = ({ item }: { item: MenuItem }) => (
@@ -29,7 +30,7 @@ const DishCard = ({ item }: { item: MenuItem }) => (
 
 export const SpecialDishes = ({ items }: { items: MenuItem[] }) => {
   const dishes = items
-    .filter((item) => item.is_available)
+    .filter(isSpecial)
     .toSorted((a, b) => Number(Boolean(b.image)) - Number(Boolean(a.image)))
     .slice(0, 4)
   if (dishes.length === 0) return null

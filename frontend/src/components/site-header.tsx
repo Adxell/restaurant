@@ -4,13 +4,14 @@ import { ShoppingCartIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { logout, setCurrentUser, useMe } from '@/features/auth/api'
 import { cart, useCart } from '@/features/cart/cart'
+import { useHomeSections } from '@/features/home/sections'
 import { cn } from '@/lib/utils'
 
 const sections = [
   { hash: 'dishes', name: 'Special dishes' },
   { hash: 'ingredients', name: 'Ingredients' },
   { hash: 'steps', name: 'How to order' },
-]
+] as const
 
 const Logo = () => (
   <svg viewBox="0 0 32 32" aria-hidden className="size-7 max-[350px]:hidden sm:size-8">
@@ -26,6 +27,7 @@ const Logo = () => (
 
 export const SiteHeader = ({ isHome }: { isHome: boolean }) => {
   const me = useMe()
+  const shown = useHomeSections(isHome)
   const inCart = useCart().reduce((sum, line) => sum + line.quantity, 0)
   const queryClient = useQueryClient()
   const navigate = useNavigate()
@@ -54,7 +56,7 @@ export const SiteHeader = ({ isHome }: { isHome: boolean }) => {
           <Link to="/menu">Menu</Link>
         </Button>
         {isHome &&
-          sections.map(({ hash, name }) => (
+          sections.filter(({ hash }) => shown[hash]).map(({ hash, name }) => (
             <Button key={hash} variant="ghost" className="max-lg:hidden" asChild>
               <Link to="/" hash={hash}>
                 {name}

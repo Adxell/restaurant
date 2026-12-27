@@ -30,7 +30,7 @@ export const HomePage = () => {
         {!menu.data && <QueryError message="The dishes couldn't be loaded." onRetry={() => menu.refetch()} />}
         {promoted.length + available.length > 0 && (
           <section aria-labelledby="offers" className="space-y-6">
-            <h2 id="offers" className="font-display text-4xl sm:text-5xl">
+            <h2 id="offers" className="text-4xl sm:text-5xl">
               Better together, or for less
             </h2>
             <ul className={grid}>
@@ -44,13 +44,13 @@ export const HomePage = () => {
           </section>
         )}
         <section aria-labelledby="steps" className="space-y-8">
-          <h2 id="steps" className="font-display text-4xl sm:text-5xl">
+          <h2 id="steps" className="text-4xl sm:text-5xl">
             From menu to kitchen
           </h2>
           <ol className="grid gap-8 sm:grid-cols-3">
             {steps.map(({ title, text }) => (
               <li key={title} className="space-y-2 border-t-4 border-foreground pt-4">
-                <h3 className="font-display text-2xl">{title}</h3>
+                <h3 className="text-2xl">{title}</h3>
                 <p className="text-muted-foreground">{text}</p>
               </li>
             ))}

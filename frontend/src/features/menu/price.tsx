@@ -4,11 +4,11 @@ import { formatCents } from '@/lib/money'
 import type { MenuItem } from './api'
 
 export const Price = ({ cents, discountCents = 0 }: { cents: number; discountCents?: number }) => {
-  if (discountCents === 0) return <span className="tabular-nums">{formatCents(cents)}</span>
+  if (discountCents === 0) return <span className="font-heading tabular-nums">{formatCents(cents)}</span>
   return (
-    <span className="tabular-nums">
+    <span className="font-heading tabular-nums">
       <span className="sr-only">Before </span>
-      <s className="font-normal text-muted-foreground">{formatCents(cents)}</s>{' '}
+      <s className="font-sans text-[0.85em] text-muted-foreground">{formatCents(cents)}</s>{' '}
       <span className="sr-only">, now </span>
       <span>{formatCents(cents - discountCents)}</span>
     </span>

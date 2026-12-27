@@ -22,7 +22,7 @@ export const Hero = ({ items }: { items: MenuItem[] }) => {
       <div className="mx-auto max-w-[90rem] space-y-6 px-4 py-8 sm:px-8 lg:space-y-8">
         <h1
           id="hero"
-          className="font-display text-[clamp(3rem,17.5vw,7rem)] leading-[0.88] tracking-tight text-balance lg:text-[clamp(7rem,11.2vw,10.5rem)] lg:whitespace-nowrap"
+          className="text-[clamp(3rem,17.5vw,7rem)] leading-[0.88] tracking-tight text-balance lg:text-[clamp(7rem,11.2vw,10.5rem)] lg:whitespace-nowrap"
         >
           See what’s in it.
         </h1>
@@ -33,7 +33,7 @@ export const Hero = ({ items }: { items: MenuItem[] }) => {
                 ? 'Pick a dish and watch it come apart, one ingredient at a time. Then order it here.'
                 : 'Look through the menu and order here.'}
             </p>
-            <Button size="lg" variant={dish ? 'link' : 'default'} className={cn(dish && 'px-0 text-foreground underline')} asChild>
+            <Button size="lg" variant={dish ? 'link' : 'default'} className={cn(dish && 'px-0 underline')} asChild>
               <Link to="/menu">See the full menu</Link>
             </Button>
           </div>
@@ -62,7 +62,7 @@ export const Hero = ({ items }: { items: MenuItem[] }) => {
           )}
           {dish && (
             <div className="space-y-3 self-end">
-              <h2 className="font-display text-3xl leading-none">
+              <h2 className="text-3xl leading-none">
                 <Link
                   to="/menu/$dishId"
                   params={{ dishId: String(dish.id) }}
@@ -72,7 +72,7 @@ export const Hero = ({ items }: { items: MenuItem[] }) => {
                 </Link>
               </h2>
               <p className="max-w-[36ch]">{dish.description}</p>
-              <p className="text-xl font-semibold">
+              <p className="text-2xl">
                 <Price cents={dish.price_cents} discountCents={dish.promotion?.discount_cents} />
               </p>
               <AddToCart product={{ menu_item_id: dish.id }} name={dish.name} isAvailable />

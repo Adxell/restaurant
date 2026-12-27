@@ -17,7 +17,7 @@ export const MenuList = () => {
     <div className="space-y-8">
       {combos.length > 0 && (
         <section aria-labelledby="combos" className="space-y-3">
-          <h2 id="combos" className="text-xl font-semibold">
+          <h2 id="combos" className="text-2xl">
             Combos
           </h2>
           <ul className={grid}>
@@ -28,7 +28,7 @@ export const MenuList = () => {
         </section>
       )}
       <section aria-labelledby="dishes" className="space-y-3">
-        <h2 id="dishes" className="text-xl font-semibold">
+        <h2 id="dishes" className="text-2xl">
           Dishes
         </h2>
         <ul className={grid}>
@@ -49,7 +49,7 @@ export const ItemCard = ({ item }: { item: MenuItem }) => {
       <DishPhoto key={item.image} image={item.image} />
       <div className="flex flex-1 flex-col gap-1 p-4">
         <div className="flex items-start justify-between gap-4">
-          <h3 className="min-w-0 font-medium break-words">
+          <h3 className="min-w-0 text-lg leading-snug break-words">
             {/* The link's ::after covers the card, so a click anywhere opens the dish. */}
             <Link
               to="/menu/$dishId"
@@ -84,7 +84,7 @@ export const ComboCard = ({ combo }: { combo: Combo }) => {
       </div>
       <div className="flex flex-1 flex-col gap-1 p-4">
         <div className="flex items-start justify-between gap-4">
-          <h3 className="min-w-0 font-medium break-words">{combo.name}</h3>
+          <h3 className="min-w-0 text-lg leading-snug break-words">{combo.name}</h3>
           <Price cents={combo.price_cents} />
         </div>
         <p className="text-sm break-words">{comboContents(combo.items)}</p>

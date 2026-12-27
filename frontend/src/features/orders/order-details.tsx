@@ -62,7 +62,7 @@ const Details = ({ order }: { order: Order }) => {
     <article className="space-y-6">
       <div className="space-y-1">
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-semibold">Order #{order.id}</h1>
+          <h1 className="text-4xl">Order #{order.id}</h1>
           <span role="status">
             <StatusBadge status={order.status} />
           </span>
@@ -76,7 +76,7 @@ const Details = ({ order }: { order: Order }) => {
           <AlertDescription className="break-words whitespace-pre-line">{order.rejection_reason}</AlertDescription>
         </Alert>
       )}
-      <ul className="divide-y rounded-xl border">
+      <ul className="divide-y rounded-xl border bg-card">
         {order.lines.map((line, i) => (
           <li key={i} className="flex justify-between gap-4 p-4">
             <div className="min-w-0">

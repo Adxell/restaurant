@@ -30,7 +30,7 @@ export const CartPage = () => {
   if (lines.length === 0) {
     return (
       <div className="space-y-4">
-        <h1 className="text-2xl font-semibold">Your cart</h1>
+        <h1 className="text-4xl">Your cart</h1>
         <p className="text-muted-foreground">Your cart is empty.</p>
         <Button asChild>
           <Link to="/menu">See the menu</Link>
@@ -50,7 +50,7 @@ export const CartPage = () => {
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <h1 className="text-2xl font-semibold">Your cart</h1>
+      <h1 className="text-4xl">Your cart</h1>
       {!quote.data ? (
         quote.isPending ? (
           <p role="status">Loading your cart…</p>
@@ -59,7 +59,7 @@ export const CartPage = () => {
         )
       ) : (
         <>
-          <ul className="divide-y rounded-xl border">
+          <ul className="divide-y rounded-xl border bg-card">
             {lines.map((line) => {
               const { quantity } = line
               const item = items.get(productKey(line))
@@ -67,7 +67,7 @@ export const CartPage = () => {
               return (
                 <li key={productKey(line)} className="flex flex-wrap items-center gap-x-4 gap-y-2 p-4">
                   <div className="min-w-32 flex-1">
-                    <p className="font-medium break-words">{item.name}</p>
+                    <p className="font-heading break-words">{item.name}</p>
                     {item.is_available ? (
                       <p className="text-sm text-muted-foreground">
                         <Price cents={item.unit_price_cents} discountCents={item.unit_discount_cents} /> each
@@ -114,7 +114,7 @@ export const CartPage = () => {
                     </Button>
                   </div>
                   {item.is_available && (
-                    <span className="ml-auto min-w-20 text-right font-medium tabular-nums">
+                    <span className="ml-auto min-w-20 text-right font-heading tabular-nums">
                       {formatCents(lineTotal({ ...item, quantity }))}
                     </span>
                   )}

@@ -46,7 +46,7 @@ export const AdminOrders = ({ filter }: { filter: OrderFilter }) => {
           header: 'Order',
           cell: ({ row: { original: order } }) => (
             <>
-              <p className="font-medium">#{order.id}</p>
+              <p className="font-heading">#{order.id}</p>
               <p className="text-muted-foreground">{formatDateTime(order.created_at)}</p>
             </>
           ),
@@ -119,7 +119,7 @@ export const AdminOrders = ({ filter }: { filter: OrderFilter }) => {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-semibold">Orders</h1>
+      <h1 className="text-4xl">Orders</h1>
       <nav aria-label="Filter orders" className="flex flex-wrap gap-1">
         {orderFilters.map((value) => (
           <Button key={value} variant={value === filter ? 'secondary' : 'ghost'} size="sm" asChild>

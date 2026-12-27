@@ -22,14 +22,14 @@ export const SiteHeader = ({ isWide = false }: { isWide?: boolean }) => {
   })
 
   return (
-    <header className={cn(!isWide && 'border-b')}>
+    <header>
       <div
         className={cn(
-          'mx-auto flex h-14 items-center gap-1 px-4 sm:gap-2',
+          'mx-auto flex h-14 items-center px-4 max-sm:**:data-[slot=button]:px-2 sm:gap-2',
           isWide ? 'max-w-[90rem] sm:px-8' : 'max-w-5xl',
         )}
       >
-        <Link to="/" className="mr-auto font-semibold">
+        <Link to="/" className="mr-auto font-heading text-lg sm:text-xl">
           Restaurant
         </Link>
         <Button variant="ghost" className="max-[380px]:hidden" asChild>

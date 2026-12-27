@@ -128,7 +128,7 @@ const DialogTitle = ({
     <DialogPrimitive.Title
       data-slot="dialog-title"
       className={cn(
-        "font-heading text-xl leading-none font-medium",
+        "font-heading text-2xl leading-none font-bold",
         className
       )}
       {...props}

@@ -110,6 +110,18 @@ const burgerQuote = (is_available = true) => ({
   subtotal_cents: 1250, discount_cents: 0, total_cents: 1250,
 })
 
+test('offers to log in again when the login expired', async () => {
+  cart.set({ menu_item_id: 1 }, 1)
+  answers['POST /orders/quote'] = () => burgerQuote()
+  answers['POST /orders'] = () => failure(401, 'unauthenticated', 'Please log in.')
+  const router = open('/cart')
+  await click('Place order')
+  role = null
+  fireEvent.click(await screen.findByRole('link', { name: 'Log in again' }))
+  await screen.findByLabelText('Password')
+  expect(router.state.location.search).toEqual({ redirect: '/cart' })
+})
+
 test('ordering again after a lost answer repeats the same request', async () => {
   cart.set({ menu_item_id: 1 }, 1)
   answers['POST /orders/quote'] = () => burgerQuote()

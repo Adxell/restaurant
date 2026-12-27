@@ -32,6 +32,8 @@ export const meQuery = queryOptions({
   staleTime: 30_000,
 })
 
+export const isLoggedOut = (error: Error | null) => error instanceof ApiError && error.code === 'unauthenticated'
+
 export const useMe = () => useQuery(meQuery)
 
 export const register = (body: RegisterInput) => api<User>('/api/v1/auth/register', { method: 'POST', body })

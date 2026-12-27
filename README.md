@@ -35,6 +35,9 @@ Photos live in `images/` and ingredient videos in `videos/`. The API serves them
 Use compressed files: 1200 x 900 JPG photos and short MP4 (H.264) videos.
 Both folders are left out of Git, so copy them yourself to any other computer or server.
 
+The landing page (`/`) plays these videos too, with a color per dish from
+`frontend/src/features/home/dish-colors.ts`. The menu is at `/menu`.
+
 Clicking a dish on the menu opens its page, `/menu/<id>`. The video plays once, without sound, and then
 the ingredient names appear over its last frame. Their text and positions are in
 `frontend/src/features/menu/video-labels.ts`, by video file name.

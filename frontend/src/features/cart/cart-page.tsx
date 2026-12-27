@@ -33,7 +33,7 @@ export const CartPage = () => {
         <h1 className="text-2xl font-semibold">Your cart</h1>
         <p className="text-muted-foreground">Your cart is empty.</p>
         <Button asChild>
-          <Link to="/">See the menu</Link>
+          <Link to="/menu">See the menu</Link>
         </Button>
       </div>
     )

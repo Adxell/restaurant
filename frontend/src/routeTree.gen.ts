@@ -20,6 +20,7 @@ import { Route as AdminCombosRouteImport } from './routes/admin/combos'
 import { Route as AdminMenuRouteImport } from './routes/admin/menu'
 import { Route as AdminOrdersRouteImport } from './routes/admin/orders'
 import { Route as AdminPromotionsRouteImport } from './routes/admin/promotions'
+import { Route as MenuIndexRouteImport } from './routes/menu.index'
 import { Route as MenuDishIdRouteImport } from './routes/menu.$dishId'
 import { Route as CustomerOrdersIndexRouteImport } from './routes/_customer/orders/index'
 import { Route as CustomerOrdersOrderIdRouteImport } from './routes/_customer/orders/$orderId'
@@ -78,6 +79,11 @@ const AdminPromotionsRoute = AdminPromotionsRouteImport.update({
   path: '/promotions',
   getParentRoute: () => AdminRouteRoute,
 } as any)
+const MenuIndexRoute = MenuIndexRouteImport.update({
+  id: '/menu/',
+  path: '/menu/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MenuDishIdRoute = MenuDishIdRouteImport.update({
   id: '/menu/$dishId',
   path: '/menu/$dishId',
@@ -106,6 +112,7 @@ export interface FileRoutesByFullPath {
   '/admin/promotions': typeof AdminPromotionsRoute
   '/menu/$dishId': typeof MenuDishIdRoute
   '/admin/': typeof AdminIndexRoute
+  '/menu/': typeof MenuIndexRoute
   '/orders/$orderId': typeof CustomerOrdersOrderIdRoute
   '/orders/': typeof CustomerOrdersIndexRoute
 }
@@ -120,6 +127,7 @@ export interface FileRoutesByTo {
   '/admin/promotions': typeof AdminPromotionsRoute
   '/menu/$dishId': typeof MenuDishIdRoute
   '/admin': typeof AdminIndexRoute
+  '/menu': typeof MenuIndexRoute
   '/orders/$orderId': typeof CustomerOrdersOrderIdRoute
   '/orders': typeof CustomerOrdersIndexRoute
 }
@@ -137,6 +145,7 @@ export interface FileRoutesById {
   '/admin/promotions': typeof AdminPromotionsRoute
   '/menu/$dishId': typeof MenuDishIdRoute
   '/admin/': typeof AdminIndexRoute
+  '/menu/': typeof MenuIndexRoute
   '/_customer/orders/$orderId': typeof CustomerOrdersOrderIdRoute
   '/_customer/orders/': typeof CustomerOrdersIndexRoute
 }
@@ -154,6 +163,7 @@ export interface FileRouteTypes {
     | '/admin/promotions'
     | '/menu/$dishId'
     | '/admin/'
+    | '/menu/'
     | '/orders/$orderId'
     | '/orders/'
   fileRoutesByTo: FileRoutesByTo
@@ -168,6 +178,7 @@ export interface FileRouteTypes {
     | '/admin/promotions'
     | '/menu/$dishId'
     | '/admin'
+    | '/menu'
     | '/orders/$orderId'
     | '/orders'
   id:
@@ -184,6 +195,7 @@ export interface FileRouteTypes {
     | '/admin/promotions'
     | '/menu/$dishId'
     | '/admin/'
+    | '/menu/'
     | '/_customer/orders/$orderId'
     | '/_customer/orders/'
   fileRoutesById: FileRoutesById
@@ -195,6 +207,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   RegisterRoute: typeof RegisterRoute
   MenuDishIdRoute: typeof MenuDishIdRoute
+  MenuIndexRoute: typeof MenuIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -276,6 +289,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminPromotionsRouteImport
       parentRoute: typeof AdminRouteRoute
     }
+    '/menu/': {
+      id: '/menu/'
+      path: '/menu'
+      fullPath: '/menu/'
+      preLoaderRoute: typeof MenuIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/menu/$dishId': {
       id: '/menu/$dishId'
       path: '/menu/$dishId'
@@ -343,6 +363,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   RegisterRoute: RegisterRoute,
   MenuDishIdRoute: MenuDishIdRoute,
+  MenuIndexRoute: MenuIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

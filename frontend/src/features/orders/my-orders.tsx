@@ -22,7 +22,7 @@ export const MyOrders = () => {
         <>
           <p className="text-muted-foreground">You haven't ordered anything yet.</p>
           <Button asChild>
-            <Link to="/">See the menu</Link>
+            <Link to="/menu">See the menu</Link>
           </Button>
         </>
       ) : (

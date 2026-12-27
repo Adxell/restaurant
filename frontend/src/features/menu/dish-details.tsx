@@ -15,7 +15,7 @@ export const DishDetails = ({ dishId }: { dishId: string }) => {
   const item = menu.data?.items.find(({ id }) => String(id) === dishId)
   return (
     <div className="space-y-4">
-      <Link to="/" className="inline-flex items-center gap-1.5 text-sm underline-offset-4 hover:underline">
+      <Link to="/menu" className="inline-flex items-center gap-1.5 text-sm underline-offset-4 hover:underline">
         <ArrowLeftIcon className="size-4" /> Back to menu
       </Link>
       {item ? (

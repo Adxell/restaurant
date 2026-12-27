@@ -41,9 +41,9 @@ export const MenuList = () => {
   )
 }
 
-const grid = 'grid gap-3 sm:grid-cols-2 lg:grid-cols-3'
+export const grid = 'grid gap-3 sm:grid-cols-2 lg:grid-cols-3'
 
-const ItemCard = ({ item }: { item: MenuItem }) => {
+export const ItemCard = ({ item }: { item: MenuItem }) => {
   return (
     <li className="relative flex flex-col overflow-hidden rounded-xl border transition-shadow hover:shadow-md has-focus-visible:ring-3 has-focus-visible:ring-ring/50">
       <DishPhoto key={item.image} image={item.image} />
@@ -74,7 +74,7 @@ const ItemCard = ({ item }: { item: MenuItem }) => {
   )
 }
 
-const ComboCard = ({ combo }: { combo: Combo }) => {
+export const ComboCard = ({ combo }: { combo: Combo }) => {
   return (
     <li className="flex flex-col overflow-hidden rounded-xl border">
       <div className="flex">

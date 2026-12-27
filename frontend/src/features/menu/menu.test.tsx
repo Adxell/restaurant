@@ -62,14 +62,14 @@ const click = async (name: string) => fireEvent.click(await screen.findByRole('b
 const type = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } })
 
 test('customers see prices and which items are unavailable', async () => {
-  open('/')
+  open('/menu')
   await screen.findByText('$10.50')
   expect(screen.getAllByText('Unavailable')).toHaveLength(1)
   expect(screen.getByText('Unavailable').closest('li')!.textContent).toContain('Soda')
 })
 
 test('shows a placeholder when a dish has no photo or it fails to load', async () => {
-  const { container } = open('/')
+  const { container } = open('/menu')
   await screen.findByText('Sandwich')
   const photos = container.querySelectorAll('img')
   expect([...photos].map((img) => img.getAttribute('src'))).toEqual(['/api/v1/images/ham%20sandwich.jpg'])
@@ -80,7 +80,7 @@ test('shows a placeholder when a dish has no photo or it fails to load', async (
 test('opens the page of a dish, and names the ingredients when its video ends', async () => {
   items[0]!.video = 'classic-burger.mp4'
   const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue()
-  const { router } = open('/')
+  const { router } = open('/menu')
   fireEvent.click(await screen.findByRole('link', { name: 'Sandwich' }))
   await screen.findByRole('heading', { level: 1, name: 'Sandwich' })
   expect(router.state.location.pathname).toBe('/menu/1')
@@ -136,7 +136,7 @@ test('a dish page works without a video, and says when there is no such dish', a
 test('offers a retry when the menu fails to load', async () => {
   const working = fetch
   vi.stubGlobal('fetch', async () => new Response('', { status: 502 }))
-  open('/')
+  open('/menu')
   await screen.findByText("The menu couldn't be loaded.")
   vi.stubGlobal('fetch', working)
   await click('Try again')

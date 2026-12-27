@@ -70,6 +70,7 @@ func (s *Service) postOrder(w http.ResponseWriter, r *http.Request) {
 	var in struct {
 		Lines              []lineInput `json:"lines"`
 		ExpectedTotalCents *int64      `json:"expected_total_cents"`
+		RequestKey         string      `json:"request_key"`
 	}
 	if !httpx.ReadJSON(w, r, &in) {
 		return
@@ -82,7 +83,11 @@ func (s *Service) postOrder(w http.ResponseWriter, r *http.Request) {
 		invalid(w, "The expected total is required.", nil)
 		return
 	}
-	o, err := s.place(r.Context(), auth.CurrentUser(r.Context()).ID, in.Lines, *in.ExpectedTotalCents)
+	if len(in.RequestKey) > maxKey {
+		invalid(w, "The request key is too long.", nil)
+		return
+	}
+	o, err := s.place(r.Context(), auth.CurrentUser(r.Context()).ID, in.Lines, *in.ExpectedTotalCents, in.RequestKey)
 	respond(w, http.StatusCreated, o, err)
 }
 

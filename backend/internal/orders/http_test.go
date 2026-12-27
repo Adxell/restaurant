@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"net/http/httptest"
 	"strings"
 	"sync"
 	"testing"
@@ -65,6 +66,52 @@ func TestPlaceOrder(t *testing.T) {
 	body := a.Do("GET", ordersPath, "", ana)
 	a.Want(body, 200, totals)
 	a.Want(body, 200, `"lines":[{"name":"Burger","unit_price_cents":1250,"unit_discount_cents":0,"promotion_name":"","quantity":2,"components":[]},{"name":"Soda","unit_price_cents":250,"unit_discount_cents":0,"promotion_name":"","quantity":3,"components":[]}]`)
+}
+
+func TestRepeatedRequestPlacesOneOrder(t *testing.T) {
+	a := apptest.New(t)
+	ana, ben := a.Customer("ana@example.com"), a.Customer("ben@example.com")
+	item := addItem(t, a, "Burger", 1250)
+	send := func(who *http.Cookie, key string) *httptest.ResponseRecorder {
+		return a.Do("POST", ordersPath, fmt.Sprintf(`{"lines":[{"menu_item_id":%d,"quantity":1}],"expected_total_cents":1250,"request_key":"%s"}`, item, key), who)
+	}
+	count := func(want int) {
+		t.Helper()
+		var got int
+		if err := a.DB.QueryRow(context.Background(), `SELECT count(*) FROM orders`).Scan(&got); err != nil {
+			t.Fatal(err)
+		}
+		if got != want {
+			t.Fatalf("got %d orders, want %d", got, want)
+		}
+	}
+
+	var wg sync.WaitGroup
+	for range 10 {
+		wg.Go(func() { a.Want(send(ana, "one"), 201, `"total_cents":1250`) })
+	}
+	wg.Wait()
+	count(1)
+
+	exec(t, a, `UPDATE menu_items SET is_available = FALSE`)
+	a.Want(send(ana, "one"), 201, `"name":"Burger"`)
+	exec(t, a, `UPDATE menu_items SET is_available = TRUE`)
+	count(1)
+
+	a.Want(send(ana, "two"), 201, "")
+	a.Want(send(ben, "one"), 201, `"customer_name"`)
+	a.Want(send(ana, ""), 201, "")
+	a.Want(send(ana, ""), 201, "")
+	count(5)
+	a.Want(send(ana, strings.Repeat("a", 65)), 422, "too long")
+
+	var again orders.Order
+	if err := json.Unmarshal(send(ana, "one").Body.Bytes(), &again); err != nil {
+		t.Fatal(err)
+	}
+	a.Want(a.Do("POST", path(ordersPath, again, "/cancel"), "", ana), 200, "cancelled")
+	a.Want(send(ana, "one"), 201, `"status":"pending"`)
+	count(6)
 }
 
 func TestUnavailableItems(t *testing.T) {

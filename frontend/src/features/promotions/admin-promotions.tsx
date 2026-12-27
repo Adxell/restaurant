@@ -67,6 +67,7 @@ const Promotions = () => {
         cell: ({ row: { original: p } }) => (
           <span className="tabular-nums">
             {p.discount_type === 'percent' ? `${p.discount_value}%` : formatCents(p.discount_value)}
+            <span className="lg:hidden"> off</span>
           </span>
         ),
       }),

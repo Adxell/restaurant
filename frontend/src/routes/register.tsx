@@ -23,7 +23,7 @@ const Register = () => {
       <RegisterForm
         onSuccess={async (user) => {
           await setCurrentUser(queryClient, user)
-          router.history.push(search.redirect ?? '/')
+          router.history.push(search.redirect ?? '/menu')
         }}
       />
     </AuthCard>
@@ -33,7 +33,7 @@ const Register = () => {
 export const Route = createFileRoute('/register')({
   validateSearch: (search): { redirect?: string } => ({ redirect: safeRedirect(search.redirect) }),
   beforeLoad: async ({ context, search }) => {
-    if (await context.queryClient.fetchQuery(meQuery)) throw redirect({ href: search.redirect ?? '/' })
+    if (await context.queryClient.fetchQuery(meQuery)) throw redirect({ href: search.redirect ?? '/menu' })
   },
   component: Register,
 })

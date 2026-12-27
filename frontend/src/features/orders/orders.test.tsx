@@ -80,7 +80,7 @@ test('orders from the menu, and confirms again when the price changed', async ()
   answers['POST /orders'] = () => failure(409, 'total_changed', 'Prices have changed.')
   answers['GET /orders/7'] = () => order()
 
-  const router = open('/')
+  const router = open('/menu')
   await click('Add Burger to cart')
   await screen.findByText('1 in cart')
   fireEvent.click(await screen.findByRole('link', { name: 'Cart, 1 item' }))
@@ -126,7 +126,7 @@ test('visitors log in to see their cart, and admins cannot order', async () => {
   cleanup()
 
   role = 'admin'
-  open('/')
+  open('/menu')
   await screen.findByRole('link', { name: 'Admin' })
   await screen.findByText('Burger')
   expect(screen.queryByRole('button', { name: 'Add Burger to cart' })).toBeNull()

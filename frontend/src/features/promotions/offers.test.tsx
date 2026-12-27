@@ -67,7 +67,7 @@ test('the menu shows combos and discounted prices, and both go in the cart', asy
   role = 'customer'
   const promotion = { name: 'Burger week', discount_cents: 250, ends_at: '2026-12-31T23:00:00Z' }
   answers['/menu'] = { items: [{ ...burger, promotion }, soda], combos: [lunch] }
-  open('/')
+  open('/menu')
   const dishes = within(await screen.findByRole('region', { name: 'Dishes' }))
   dishes.getByText('Burger week')
   dishes.getByText('$12.50')

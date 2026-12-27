@@ -26,6 +26,9 @@ export const SiteHeader = () => {
         <Link to="/" className="mr-auto font-semibold">
           Restaurant
         </Link>
+        <Button variant="ghost" asChild>
+          <Link to="/menu">Menu</Link>
+        </Button>
         {me.data?.role === 'admin' ? (
           <Button variant="ghost" asChild>
             <Link to="/admin">Admin</Link>

@@ -9,7 +9,6 @@ import { Button } from '@/components/ui/button'
 import { usePageTitle } from '@/hooks/use-page-title'
 import { formatDateTime } from '@/lib/dates'
 import { formatCents } from '@/lib/money'
-import { cn } from '@/lib/utils'
 import { type AdminAction, adminOrdersQuery, advanceOrder, isFinal, type Order, type OrderStatus } from './api'
 import { LineDetails } from './line-details'
 import { LoadMore } from './load-more'
@@ -29,14 +28,6 @@ const nextStep: Partial<Record<OrderStatus, { action: AdminAction; label: string
   accepted: { action: 'prepare', label: 'Start preparing' },
   preparing: { action: 'complete', label: 'Complete' },
 }
-
-/** On phones each order is a block, so its buttons are always in view. */
-const blocksOnPhones = cn(
-  'max-md:[&_:is(table,tbody)]:block max-md:[&_thead]:sr-only',
-  'max-md:[&_tbody_tr]:grid max-md:[&_tbody_tr]:grid-cols-2 max-md:[&_tbody_tr]:gap-y-1 max-md:[&_tbody_tr]:p-2',
-  'max-md:[&_td:is(:nth-child(2),:nth-child(5))]:text-right max-md:[&_td:is(:nth-child(3),:nth-child(6))]:col-span-2',
-  'max-md:[&_td:empty]:hidden',
-)
 
 const column = createColumnHelper<typeof features, Order>()
 
@@ -155,7 +146,7 @@ export const AdminOrders = ({ filter }: { filter: OrderFilter }) => {
           columns={columns}
           data={orders}
           getRowId={(order) => String(order.id)}
-          className={blocksOnPhones}
+          className="max-md:[&_td:is(:nth-child(2),:nth-child(5))]:text-right max-md:[&_td:nth-child(3)]:col-span-2"
         />
       )}
       <LoadMore query={query} label={oldestFirst ? 'Load newer orders' : 'Load older orders'} />

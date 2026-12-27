@@ -45,7 +45,7 @@ export const grid = 'grid gap-3 sm:grid-cols-2 lg:grid-cols-3'
 
 export const ItemCard = ({ item }: { item: MenuItem }) => {
   return (
-    <li className="relative flex flex-col overflow-hidden rounded-xl border transition-shadow hover:shadow-md has-focus-visible:ring-3 has-focus-visible:ring-ring/50">
+    <li className="relative flex flex-col overflow-hidden rounded-xl border bg-card transition-shadow hover:shadow-md has-focus-visible:ring-3 has-focus-visible:ring-ring/50">
       <DishPhoto key={item.image} image={item.image} />
       <div className="flex flex-1 flex-col gap-1 p-4">
         <div className="flex items-start justify-between gap-4">
@@ -76,7 +76,7 @@ export const ItemCard = ({ item }: { item: MenuItem }) => {
 
 export const ComboCard = ({ combo }: { combo: Combo }) => {
   return (
-    <li className="flex flex-col overflow-hidden rounded-xl border">
+    <li className="flex flex-col overflow-hidden rounded-xl border bg-card">
       <div className="flex">
         {combo.items.slice(0, 3).map((item) => (
           <DishPhoto key={item.menu_item_id} image={item.image} className="aspect-auto h-44 min-w-0 flex-1" />

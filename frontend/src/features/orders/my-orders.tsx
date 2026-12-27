@@ -6,6 +6,7 @@ import { formatDateTime } from '@/lib/dates'
 import { formatCents } from '@/lib/money'
 import { myOrdersQuery } from './api'
 import { LoadMore } from './load-more'
+import { OutOfDate } from './out-of-date'
 import { StatusBadge } from './status'
 
 export const MyOrders = () => {
@@ -14,6 +15,7 @@ export const MyOrders = () => {
   return (
     <div className="mx-auto max-w-2xl space-y-4">
       <h1 className="text-4xl">Your orders</h1>
+      <OutOfDate query={query} />
       {query.isPending ? (
         <p role="status">Loading your orders…</p>
       ) : !orders ? (

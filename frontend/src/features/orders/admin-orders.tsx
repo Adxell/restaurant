@@ -11,6 +11,7 @@ import { formatCents } from '@/lib/money'
 import { type AdminAction, adminOrdersQuery, advanceOrder, isFinal, type Order, type OrderStatus } from './api'
 import { LineDetails } from './line-details'
 import { LoadMore } from './load-more'
+import { OutOfDate } from './out-of-date'
 import { RejectDialog } from './reject-dialog'
 import { StatusBadge, statusNames } from './status'
 
@@ -131,6 +132,7 @@ export const AdminOrders = ({ filter }: { filter: OrderFilter }) => {
         ))}
       </nav>
       <FormError error={error} />
+      <OutOfDate query={query} />
       {query.isPending ? (
         <p role="status">Loading…</p>
       ) : !orders ? (

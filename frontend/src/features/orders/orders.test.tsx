@@ -187,6 +187,19 @@ test('cancels an order, and explains when it is too late', async () => {
   expect(screen.queryByRole('button', { name: 'Cancel order' })).toBeNull()
 })
 
+test('warns when the kitchen list stops updating', async () => {
+  role = 'admin'
+  const path = 'GET /admin/orders?status=pending&status=accepted&status=preparing&sort=oldest'
+  answers[path] = () => ({ orders: [order()], next_cursor: null })
+  answers['POST /admin/orders/7/accept'] = () => order({ status: 'accepted' })
+  open('/admin/orders')
+  await button('Accept order 7')
+  answers[path] = () => failure(500, 'internal', 'Something went wrong.')
+  await click('Accept order 7')
+  await screen.findByText('This page stopped updating')
+  await screen.findByText('#7')
+})
+
 test('shows why an order was rejected', async () => {
   answers['GET /orders/7'] = () => order({ status: 'rejected', rejection_reason: 'Out of beef' })
   open('/orders/7')

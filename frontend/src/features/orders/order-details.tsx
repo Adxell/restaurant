@@ -22,6 +22,7 @@ import { formatDateTime } from '@/lib/dates'
 import { canCancel, cancelOrder, myOrderQuery, type Order, type OrderStatus } from './api'
 import { LineDetails } from './line-details'
 import { OrderTotals } from './order-totals'
+import { OutOfDate } from './out-of-date'
 import { StatusBadge } from './status'
 
 const explanations: Record<OrderStatus, string> = {
@@ -43,6 +44,7 @@ export const OrderDetails = ({ orderId }: { orderId: string }) => {
       <Link to="/orders" className="-mt-2 inline-flex items-center gap-1.5 py-2 text-sm underline-offset-4 hover:underline">
         <ArrowLeftIcon className="size-4" /> Your orders
       </Link>
+      <OutOfDate query={query} />
       {query.data ? (
         <Details order={query.data} />
       ) : query.isPending ? (

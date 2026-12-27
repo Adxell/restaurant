@@ -8,7 +8,7 @@ import { QueryError } from '@/components/query-error'
 import { Button } from '@/components/ui/button'
 import { formatDateTime } from '@/lib/dates'
 import { formatCents } from '@/lib/money'
-import { type AdminAction, adminOrdersQuery, advanceOrder, type Order, type OrderStatus } from './api'
+import { type AdminAction, adminOrdersQuery, advanceOrder, isFinal, type Order, type OrderStatus } from './api'
 import { LineDetails } from './line-details'
 import { LoadMore } from './load-more'
 import { RejectDialog } from './reject-dialog'
@@ -30,7 +30,8 @@ const nextStep: Partial<Record<OrderStatus, { action: AdminAction; label: string
 const column = createColumnHelper<typeof features, Order>()
 
 export const AdminOrders = ({ filter }: { filter: OrderFilter }) => {
-  const query = useInfiniteQuery(adminOrdersQuery(statusesOf(filter)))
+  const oldestFirst = filter !== 'all' && !statusesOf(filter).some(isFinal)
+  const query = useInfiniteQuery(adminOrdersQuery(statusesOf(filter), oldestFirst))
   const orders = useMemo(() => query.data?.pages.flatMap((page) => page.orders), [query.data])
   const [rejecting, setRejecting] = useState<Order | null>(null)
   const queryClient = useQueryClient()
@@ -139,7 +140,7 @@ export const AdminOrders = ({ filter }: { filter: OrderFilter }) => {
       ) : (
         <DataTable columns={columns} data={orders} getRowId={(order) => String(order.id)} />
       )}
-      <LoadMore query={query} />
+      <LoadMore query={query} label={oldestFirst ? 'Load newer orders' : 'Load older orders'} />
       {rejecting && <RejectDialog order={rejecting} onClose={() => setRejecting(null)} />}
     </div>
   )

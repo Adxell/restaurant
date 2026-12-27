@@ -165,8 +165,8 @@ test("says when an order isn't found", async () => {
 })
 
 test('loads older orders', async () => {
-  answers['GET /orders'] = () => ({ orders: [order()], next_before: 7 })
-  answers['GET /orders?before=7'] = () => ({ orders: [order({ id: 3 })], next_before: null })
+  answers['GET /orders'] = () => ({ orders: [order()], next_cursor: 7 })
+  answers['GET /orders?cursor=7'] = () => ({ orders: [order({ id: 3 })], next_cursor: null })
   open('/orders')
   await screen.findByText('Order #7')
   await click('Load older orders')
@@ -177,7 +177,7 @@ test('loads older orders', async () => {
 test('admins move an order forward and need a reason to reject it', async () => {
   role = 'admin'
   let orders = [order(), order({ id: 8 })]
-  answers['GET /admin/orders?status=pending&status=accepted&status=preparing'] = () => ({ orders, next_before: null })
+  answers['GET /admin/orders?status=pending&status=accepted&status=preparing&sort=oldest'] = () => ({ orders, next_cursor: null })
   answers['POST /admin/orders/7/accept'] = () => (orders = [order({ status: 'accepted' }), order({ id: 8 })])[0]
   answers['POST /admin/orders/8/reject'] = () => {
     orders = [orders[0]!]

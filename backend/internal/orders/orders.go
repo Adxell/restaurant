@@ -288,18 +288,24 @@ func (s *Service) place(ctx context.Context, userID int64, lines []lineInput, ex
 }
 
 type filter struct {
-	id, userID, before int64
+	id, userID, cursor int64
 	statuses           []string
+	oldestFirst        bool
 }
 
+// find returns one page. cursor is the last order of the previous page.
 func (s *Service) find(ctx context.Context, f filter) ([]Order, bool, error) {
+	after, order := "<", "DESC"
+	if f.oldestFirst {
+		after, order = ">", "ASC"
+	}
 	rows, err := s.db.Query(ctx, `SELECT o.id, u.first_name || ' ' || u.last_name, o.status,
 			COALESCE(o.rejection_reason, ''), o.subtotal_cents, o.discount_cents, o.total_cents, o.created_at, o.updated_at
 		FROM orders o JOIN users u ON u.id = o.user_id
 		WHERE ($1 = 0 OR o.id = $1) AND ($2 = 0 OR o.user_id = $2) AND ($3 = 0 OR o.id `+after+` $3)
 			AND (cardinality($4::text[]) = 0 OR o.status = ANY($4))
-		ORDER BY o.id DESC LIMIT $5`,
-		f.id, f.userID, f.before, append([]string{}, f.statuses...), pageSize+1)
+		ORDER BY o.id `+order+` LIMIT $5`,
+		f.id, f.userID, f.cursor, append([]string{}, f.statuses...), pageSize+1)
 	if err != nil {
 		return nil, false, err
 	}

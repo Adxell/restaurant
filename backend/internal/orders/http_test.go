@@ -58,7 +58,7 @@ func TestPlaceOrder(t *testing.T) {
 
 	const totals = `"subtotal_cents":3250,"discount_cents":0,"total_cents":3250`
 	a.Want(a.Do("POST", ordersPath+"/quote", `{`+lines+`}`, ana), 200, totals)
-	a.Want(a.Do("GET", ordersPath, "", ana), 200, `{"next_before":null,"orders":[]}`)
+	a.Want(a.Do("GET", ordersPath, "", ana), 200, `{"next_cursor":null,"orders":[]}`)
 	a.Want(a.Do("POST", ordersPath, `{`+lines+`,"expected_total_cents":1}`, ana), 409, "total_changed")
 	a.Want(a.Do("POST", ordersPath, `{`+lines+`,"expected_total_cents":3250}`, ana), 201, totals)
 
@@ -259,11 +259,11 @@ func TestAdminList(t *testing.T) {
 
 	var page struct {
 		Orders     []orders.Order
-		NextBefore *int64 `json:"next_before"`
+		NextCursor *int64 `json:"next_cursor"`
 	}
 	get := func(query string) {
 		t.Helper()
-		page.Orders, page.NextBefore = nil, nil
+		page.Orders, page.NextCursor = nil, nil
 		w := a.Do("GET", adminPath+query, "", admin)
 		a.Want(w, 200, "")
 		if err := json.Unmarshal(w.Body.Bytes(), &page); err != nil {
@@ -271,17 +271,27 @@ func TestAdminList(t *testing.T) {
 		}
 	}
 	get("")
-	if len(page.Orders) != 50 || page.NextBefore == nil || page.Orders[0].ID < page.Orders[49].ID || page.Orders[0].CustomerName != "Test User" {
-		t.Fatalf("first page: %d orders, next %v", len(page.Orders), page.NextBefore)
+	if len(page.Orders) != 50 || page.NextCursor == nil || page.Orders[0].ID < page.Orders[49].ID || page.Orders[0].CustomerName != "Test User" {
+		t.Fatalf("first page: %d orders, next %v", len(page.Orders), page.NextCursor)
 	}
-	get(fmt.Sprintf("?before=%d", *page.NextBefore))
-	if len(page.Orders) != 1 || page.Orders[0].ID != first.ID || page.NextBefore != nil {
+	get(fmt.Sprintf("?cursor=%d", *page.NextCursor))
+	if len(page.Orders) != 1 || page.Orders[0].ID != first.ID || page.NextCursor != nil {
 		t.Fatalf("last page: %+v", page)
 	}
 	get("?status=accepted&status=preparing")
 	if len(page.Orders) != 1 || page.Orders[0].Status != "accepted" {
 		t.Fatalf("filtered: %+v", page)
 	}
+	get("?sort=oldest")
+	if len(page.Orders) != 50 || page.NextCursor == nil || page.Orders[0].ID != first.ID {
+		t.Fatalf("oldest first: %d orders, next %v", len(page.Orders), page.NextCursor)
+	}
+	last := page.Orders[49].ID
+	get(fmt.Sprintf("?sort=oldest&cursor=%d", *page.NextCursor))
+	if len(page.Orders) != 1 || page.Orders[0].ID <= last || page.NextCursor != nil {
+		t.Fatalf("oldest first, last page: %+v", page)
+	}
+	a.Want(a.Do("GET", adminPath+"?sort=price", "", admin), 422, "")
 	a.Want(a.Do("GET", adminPath+"?status=lost", "", admin), 422, "")
-	a.Want(a.Do("GET", adminPath+"?before=x", "", admin), 422, "")
+	a.Want(a.Do("GET", adminPath+"?cursor=x", "", admin), 422, "")
 }

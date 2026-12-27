@@ -56,8 +56,8 @@ const people = {
 
 const reads = (empty) => ({
   '/menu': { items: empty ? [] : items, combos: empty ? [] : combos },
-  '/orders': { orders: empty ? [] : orders, next_before: empty ? null : 1000 },
-  '/admin/orders': { orders: empty ? [] : orders, next_before: null },
+  '/orders': { orders: empty ? [] : orders, next_cursor: empty ? null : 1000 },
+  '/admin/orders': { orders: empty ? [] : orders, next_cursor: null },
   '/admin/menu-items': { items: empty ? [] : items },
   '/admin/combos': { combos: empty ? [] : combos },
   '/admin/promotions': { promotions: empty ? [] : promotions, time_zone: 'America/Bogota' },

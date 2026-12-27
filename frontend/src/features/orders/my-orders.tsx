@@ -55,7 +55,7 @@ export const MyOrders = () => {
           ))}
         </ul>
       )}
-      <LoadMore query={query} />
+      <LoadMore query={query} label="Load older orders" />
     </div>
   )
 }

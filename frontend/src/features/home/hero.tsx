@@ -9,7 +9,7 @@ import { section, wideButton } from './styles'
 const RoundText = () => (
   <svg viewBox="0 0 100 100" aria-hidden className="mb-8 size-20 fill-foreground max-lg:hidden">
     <path id="round-text" d="M50 14a36 36 0 1 1-.01 0" fill="none" />
-    <text className="text-[11.5px] font-bold tracking-[0.2em]">
+    <text className="text-[10.5px] font-bold tracking-[0.24em]">
       <textPath href="#round-text">DELICIOUS FOOD • TO ORDER •</textPath>
     </text>
   </svg>
@@ -29,11 +29,11 @@ export const Hero = () => {
             See every ingredient before you choose, order in a few clicks and follow your order until it’s ready.
           </p>
           <div className="mt-8 flex flex-wrap gap-4">
-            <Button variant="dark" className={wideButton} asChild>
+            <Button className={wideButton} asChild>
               <Link to="/menu">Menu</Link>
             </Button>
             {ingredients && (
-              <Button className={wideButton} asChild>
+              <Button variant="dark" className={wideButton} asChild>
                 <Link to="/" hash="ingredients">
                   See what’s in it
                 </Link>

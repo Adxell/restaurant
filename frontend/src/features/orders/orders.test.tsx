@@ -153,6 +153,7 @@ test("an unavailable item blocks the order until it's removed", async () => {
   expect((await button('Place order')).disabled).toBe(true)
   await click('Remove Burger')
   await screen.findByText('Your cart is empty.')
+  expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Your cart' }))
 })
 
 test('visitors log in to see their cart, and admins cannot order', async () => {

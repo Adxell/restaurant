@@ -6,7 +6,25 @@ import { logout, setCurrentUser, useMe } from '@/features/auth/api'
 import { cart, useCart } from '@/features/cart/cart'
 import { cn } from '@/lib/utils'
 
-export const SiteHeader = ({ isWide = false }: { isWide?: boolean }) => {
+const sections = [
+  { hash: 'dishes', name: 'Special dishes' },
+  { hash: 'ingredients', name: 'Ingredients' },
+  { hash: 'steps', name: 'How to order' },
+]
+
+const Logo = () => (
+  <svg viewBox="0 0 32 32" aria-hidden className="size-7 max-[350px]:hidden sm:size-8">
+    <path className="fill-brand" d="M2 16h28c0 8-6 14-14 14S2 24 2 16Z" />
+    <path className="fill-white/40" d="M16 16h14c0 8-6 14-14 14 5-3 6-9 0-14Z" />
+    <g className="fill-none stroke-brand" strokeWidth={1.8}>
+      <circle cx="12" cy="10" r="2.6" />
+      <circle cx="19.5" cy="8.5" r="3.4" />
+      <circle cx="16" cy="2.6" r="1.6" />
+    </g>
+  </svg>
+)
+
+export const SiteHeader = ({ isHome }: { isHome: boolean }) => {
   const me = useMe()
   const inCart = useCart().reduce((sum, line) => sum + line.quantity, 0)
   const queryClient = useQueryClient()
@@ -25,16 +43,24 @@ export const SiteHeader = ({ isWide = false }: { isWide?: boolean }) => {
     <header>
       <div
         className={cn(
-          'mx-auto flex h-14 items-center px-4 max-sm:**:data-[slot=button]:px-2 sm:gap-2',
-          isWide ? 'max-w-[90rem] sm:px-8' : 'max-w-5xl',
+          'mx-auto flex h-20 items-center px-4 max-sm:**:data-[slot=button]:px-2 sm:gap-2',
+          isHome ? 'max-w-6xl' : 'max-w-5xl',
         )}
       >
-        <Link to="/" className="mr-auto font-heading text-lg sm:text-xl">
-          Restaurant
+        <Link to="/" className="mr-auto flex items-center gap-1.5 text-lg font-bold sm:gap-2 sm:text-xl">
+          <Logo /> restaurant
         </Link>
-        <Button variant="ghost" className="max-[380px]:hidden" asChild>
+        <Button variant="ghost" className="max-[400px]:hidden" asChild>
           <Link to="/menu">Menu</Link>
         </Button>
+        {isHome &&
+          sections.map(({ hash, name }) => (
+            <Button key={hash} variant="ghost" className="max-lg:hidden" asChild>
+              <Link to="/" hash={hash}>
+                {name}
+              </Link>
+            </Button>
+          ))}
         {me.data?.role === 'admin' ? (
           <Button variant="ghost" asChild>
             <Link to="/admin">Admin</Link>

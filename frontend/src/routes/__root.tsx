@@ -6,9 +6,9 @@ import { Background } from '@/components/background'
 const Layout = () => {
   const isHome = Boolean(useMatchRoute()({ to: '/' }))
   return (
-    <div className={"relative isolate min-h-svh bg-background text-foreground"}>
+    <div className="relative isolate min-h-svh bg-background text-foreground">
       <Background isHome={isHome} />
-      <SiteHeader isWide={isHome} />
+      <SiteHeader isHome={isHome} />
       <main className={isHome ? undefined : 'mx-auto max-w-5xl px-4 py-8'}>
         <Outlet />
       </main>

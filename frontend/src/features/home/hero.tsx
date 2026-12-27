@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { type CSSProperties, useState } from 'react'
+import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { AddToCart } from '@/features/cart/add-to-cart'
 import type { MenuItem } from '@/features/menu/api'
@@ -7,7 +7,6 @@ import { DishPhoto } from '@/features/menu/dish-photo'
 import { DishVideo } from '@/features/menu/dish-video'
 import { Price } from '@/features/menu/price'
 import { cn } from '@/lib/utils'
-import { defaultColor, dishColors } from './dish-colors'
 
 const firstVideo = 'margherita-pizza.mp4'
 
@@ -17,24 +16,9 @@ export const Hero = ({ items }: { items: MenuItem[] }) => {
   const dishes = items.filter((item) => item.video && item.is_available && !failedIds.includes(item.id))
   const dish =
     dishes.find(({ id }) => id === chosenId) ?? dishes.find(({ video }) => video === firstVideo) ?? dishes[0]
-  const { background, text } = (dish && dishColors[dish.video]) ?? defaultColor
-
-  // The buttons and prices inside take their colors from these variables.
-  const colors = {
-    backgroundColor: background,
-    color: text,
-    '--primary': text,
-    '--primary-foreground': background,
-    '--muted-foreground': text,
-    '--ring': text,
-  } as CSSProperties
 
   return (
-    <section
-      aria-labelledby="hero"
-      style={colors}
-      className="overflow-hidden transition-colors duration-700 motion-reduce:transition-none"
-    >
+    <section aria-labelledby="hero">
       <div className="mx-auto max-w-[90rem] space-y-6 px-4 py-8 sm:px-8 lg:space-y-8">
         <h1
           id="hero"
@@ -49,7 +33,7 @@ export const Hero = ({ items }: { items: MenuItem[] }) => {
                 ? 'Pick a dish and watch it come apart, one ingredient at a time. Then order it here.'
                 : 'Look through the menu and order here.'}
             </p>
-            <Button size="lg" variant={dish ? 'link' : 'default'} className={cn(dish && 'px-0 underline')} asChild>
+            <Button size="lg" variant={dish ? 'link' : 'default'} className={cn(dish && 'px-0 text-foreground underline')} asChild>
               <Link to="/menu">See the full menu</Link>
             </Button>
           </div>
@@ -67,7 +51,7 @@ export const Hero = ({ items }: { items: MenuItem[] }) => {
                       aria-pressed={item === dish}
                       title={item.name}
                       onClick={() => setChosenId(item.id)}
-                      className="block w-full cursor-pointer overflow-hidden rounded-lg ring-current outline-none hover:ring-2 focus-visible:ring-3 aria-pressed:ring-3"
+                      className="block w-full cursor-pointer overflow-hidden rounded-lg ring-ring outline-none hover:ring-2 focus-visible:ring-3 aria-pressed:ring-3"
                     >
                       <DishPhoto image={item.image} />
                     </button>

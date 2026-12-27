@@ -4,8 +4,9 @@ import { ShoppingCartIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { logout, setCurrentUser, useMe } from '@/features/auth/api'
 import { cart, useCart } from '@/features/cart/cart'
+import { cn } from '@/lib/utils'
 
-export const SiteHeader = () => {
+export const SiteHeader = ({ isWide = false }: { isWide?: boolean }) => {
   const me = useMe()
   const inCart = useCart().reduce((sum, line) => sum + line.quantity, 0)
   const queryClient = useQueryClient()
@@ -21,8 +22,13 @@ export const SiteHeader = () => {
   })
 
   return (
-    <header className="border-b">
-      <div className="mx-auto flex h-14 max-w-5xl items-center gap-1 px-4 sm:gap-2">
+    <header className={cn(!isWide && 'border-b')}>
+      <div
+        className={cn(
+          'mx-auto flex h-14 items-center gap-1 px-4 sm:gap-2',
+          isWide ? 'max-w-[90rem] sm:px-8' : 'max-w-5xl',
+        )}
+      >
         <Link to="/" className="mr-auto font-semibold">
           Restaurant
         </Link>

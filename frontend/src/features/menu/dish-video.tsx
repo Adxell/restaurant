@@ -93,7 +93,7 @@ export const DishVideo = ({ item, onError }: { item: MenuItem; onError: () => vo
               <span
                 data-text
                 className={cn(
-                  'px-1.5 text-xs font-medium whitespace-nowrap text-white sm:px-2 sm:text-base',
+                  'px-1.5 text-xs font-medium whitespace-nowrap text-white max-[350px]:px-1 max-[350px]:text-[10px] sm:px-2 sm:text-base',
                   styles[label.side].text,
                 )}
               >

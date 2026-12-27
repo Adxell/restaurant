@@ -49,7 +49,7 @@ export const MyOrders = () => {
               </p>
               <div className="flex justify-between gap-4 text-sm">
                 <span className="text-muted-foreground">{formatDateTime(order.created_at)}</span>
-                <span className="font-heading tabular-nums">{formatCents(order.total_cents)}</span>
+                <span className="font-semibold tabular-nums">{formatCents(order.total_cents)}</span>
               </div>
             </li>
           ))}

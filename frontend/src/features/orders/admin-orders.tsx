@@ -46,7 +46,7 @@ export const AdminOrders = ({ filter }: { filter: OrderFilter }) => {
           header: 'Order',
           cell: ({ row: { original: order } }) => (
             <>
-              <p className="font-heading">#{order.id}</p>
+              <p className="font-heading text-base font-bold">#{order.id}</p>
               <p className="text-muted-foreground">{formatDateTime(order.created_at)}</p>
             </>
           ),

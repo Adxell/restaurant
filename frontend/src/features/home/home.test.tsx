@@ -47,18 +47,18 @@ test('starts with the pizza and shows the dish the visitor picks', async () => {
     combos: [],
   }
   open()
-  await screen.findByText('Pizza description')
+  await screen.findByRole('list', { name: 'Ingredients of Pizza' })
   const picker = within(screen.getByRole('list', { name: 'Pick a dish' }))
   expect(picker.getAllByRole('button').map((button) => button.getAttribute('aria-label'))).toEqual(['Burger', 'Pizza'])
-  expect(screen.queryByRole('region', { name: /for less/ })).toBeNull()
+  expect(screen.queryByRole('region', { name: /offers/ })).toBeNull()
 
   fireEvent.click(picker.getByRole('button', { name: 'Burger' }))
-  screen.getByText('Burger description')
-  screen.getByText('Beef patty')
-  expect(screen.queryByText('Pizza description')).toBeNull()
+  const burger = within(screen.getByRole('list', { name: 'Ingredients of Burger' }))
+  burger.getByText('Beef patty')
+  expect(screen.queryByRole('list', { name: 'Ingredients of Pizza' })).toBeNull()
 
   fireEvent.error(screen.getByLabelText(/separated/))
-  await screen.findByText('Pizza description')
+  await screen.findByRole('list', { name: 'Ingredients of Pizza' })
   expect(picker.queryByRole('button', { name: 'Burger' })).toBeNull()
 })
 
@@ -70,7 +70,7 @@ test('shows combos and discounted dishes that can be ordered', async () => {
     combos: [combo, { ...combo, id: 2, name: 'Dinner', is_available: false }],
   }
   open()
-  const offers = within(await screen.findByRole('region', { name: /for less/ }))
+  const offers = within(await screen.findByRole('region', { name: /offers/ }))
   expect(offers.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent)).toEqual(['Lunch', 'Pizza'])
   offers.getByText('Pizza week')
 })
@@ -79,7 +79,7 @@ test('still leads to the menu when the dishes cannot be loaded', async () => {
   menu = undefined
   const router = open()
   await screen.findByText("The dishes couldn't be loaded.")
-  fireEvent.click(screen.getByRole('link', { name: 'See the full menu' }))
+  fireEvent.click(screen.getByRole('link', { name: 'Start an order' }))
   await screen.findByRole('heading', { level: 1, name: 'Menu' })
   expect(router.state.location.pathname).toBe('/menu')
 })

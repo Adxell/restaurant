@@ -38,7 +38,7 @@ export const DateField = ({
             id={id}
             type="button"
             variant="outline"
-            className="justify-between border-input font-sans tracking-normal"
+            className="justify-between border-input font-sans"
             aria-invalid={!!error}
             aria-describedby={error ? `${id}-value ${id}-error` : `${id}-value`}
           >

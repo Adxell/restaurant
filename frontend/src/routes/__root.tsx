@@ -1,15 +1,14 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { createRootRouteWithContext, Outlet, useMatchRoute } from '@tanstack/react-router'
 import { SiteHeader } from '@/components/site-header'
-import { Background } from '@/features/home/background'
-import { cn } from '@/lib/utils'
+import { Background } from '@/components/background'
 
 const Layout = () => {
-  const isHome = useMatchRoute()({ to: '/' })
+  const isHome = Boolean(useMatchRoute()({ to: '/' }))
   return (
-    <div className={cn('min-h-svh bg-background text-foreground', isHome && 'landing relative isolate')}>
-      {isHome && <Background />}
-      <SiteHeader isWide={Boolean(isHome)} />
+    <div className={"relative isolate min-h-svh bg-background text-foreground"}>
+      <Background isHome={isHome} />
+      <SiteHeader isWide={isHome} />
       <main className={isHome ? undefined : 'mx-auto max-w-5xl px-4 py-8'}>
         <Outlet />
       </main>

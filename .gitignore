@@ -1,0 +1,12 @@
+.env
+node_modules/
+dist/
+*.tsbuildinfo
+backend/bin/
+frontend/.tanstack/
+frontend/playwright-report/
+frontend/test-results/
+
+# Dish photos and videos, kept only on this computer
+/images/
+/videos/

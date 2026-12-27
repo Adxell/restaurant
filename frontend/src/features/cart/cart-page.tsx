@@ -67,7 +67,7 @@ export const CartPage = () => {
               return (
                 <li key={productKey(line)} className="flex flex-wrap items-center gap-x-4 gap-y-2 p-4">
                   <div className="min-w-32 flex-1">
-                    <p className="font-heading break-words">{item.name}</p>
+                    <p className="font-heading text-base font-bold break-words">{item.name}</p>
                     {item.is_available ? (
                       <p className="text-sm text-muted-foreground">
                         <Price cents={item.unit_price_cents} discountCents={item.unit_discount_cents} /> each
@@ -114,7 +114,7 @@ export const CartPage = () => {
                     </Button>
                   </div>
                   {item.is_available && (
-                    <span className="ml-auto min-w-20 text-right font-heading tabular-nums">
+                    <span className="ml-auto min-w-20 text-right font-semibold tabular-nums">
                       {formatCents(lineTotal({ ...item, quantity }))}
                     </span>
                   )}

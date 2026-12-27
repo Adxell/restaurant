@@ -71,10 +71,11 @@ test('customers see prices and which items are unavailable', async () => {
 test('shows a placeholder when a dish has no photo or it fails to load', async () => {
   const { container } = open('/menu')
   await screen.findByText('Sandwich')
-  const photos = container.querySelectorAll('img')
+  const main = container.querySelector('main')!
+  const photos = main.querySelectorAll('img')
   expect([...photos].map((img) => img.getAttribute('src'))).toEqual(['/api/v1/images/ham%20sandwich.jpg'])
   fireEvent.error(photos[0]!)
-  expect(container.querySelector('img')).toBeNull()
+  expect(main.querySelector('img')).toBeNull()
 })
 
 test('opens the page of a dish, and names the ingredients when its video ends', async () => {

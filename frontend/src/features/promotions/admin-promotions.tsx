@@ -58,7 +58,7 @@ const Promotions = () => {
     return promotionColumn.columns([
       promotionColumn.accessor('name', {
         header: 'Name',
-        cell: ({ row }) => <p className="min-w-28 font-heading break-words whitespace-normal">{row.original.name}</p>,
+        cell: ({ row }) => <p className="min-w-28 font-heading text-base font-bold break-words whitespace-normal">{row.original.name}</p>,
       }),
       promotionColumn.accessor('discount_value', {
         header: 'Discount',
@@ -168,7 +168,7 @@ const Groups = () => {
       groupColumn.columns([
         groupColumn.accessor('name', {
           header: 'Name',
-          cell: ({ row }) => <p className="min-w-28 font-heading break-words whitespace-normal">{row.original.name}</p>,
+          cell: ({ row }) => <p className="min-w-28 font-heading text-base font-bold break-words whitespace-normal">{row.original.name}</p>,
         }),
         groupColumn.accessor('description', {
           header: 'Description',

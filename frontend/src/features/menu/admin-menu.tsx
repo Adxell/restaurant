@@ -28,7 +28,7 @@ export const AdminMenu = () => {
           header: 'Name',
           cell: ({ row }) => (
             <div className="min-w-32 break-words whitespace-normal">
-              <p className="font-heading">{row.original.name}</p>
+              <p className="font-heading text-base font-bold">{row.original.name}</p>
               <p className="line-clamp-2 text-muted-foreground">{row.original.description}</p>
             </div>
           ),

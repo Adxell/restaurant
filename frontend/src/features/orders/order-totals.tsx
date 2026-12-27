@@ -12,8 +12,8 @@ export const OrderTotals = ({ totals }: { totals: Totals }) => {
           <dd className="text-right">−{formatCents(totals.discount_cents)}</dd>
         </>
       )}
-      <dt className="font-heading text-xl">Total</dt>
-      <dd className="text-right font-heading text-xl">{formatCents(totals.total_cents)}</dd>
+      <dt className="font-heading text-xl font-bold">Total</dt>
+      <dd className="text-right text-xl font-semibold">{formatCents(totals.total_cents)}</dd>
     </dl>
   )
 }

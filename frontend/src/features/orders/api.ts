@@ -1,6 +1,6 @@
 import { infiniteQueryOptions, keepPreviousData, queryOptions } from '@tanstack/react-query'
 import type { CartLine, Product } from '@/features/cart/cart'
-import { api } from '@/lib/api'
+import { api, ApiError } from '@/lib/api'
 
 export type OrderStatus = 'pending' | 'accepted' | 'preparing' | 'completed' | 'rejected' | 'cancelled'
 
@@ -46,8 +46,16 @@ export const quoteQuery = (lines: CartLine[]) =>
     placeholderData: keepPreviousData,
   })
 
-export const placeOrder = (body: { lines: CartLine[]; expected_total_cents: number }) =>
-  api<Order>('/api/v1/orders', { method: 'POST', body })
+type OrderInput = { lines: CartLine[]; expected_total_cents: number; request_key: string }
+
+export const placeOrder = async (body: OrderInput) => {
+  try {
+    return await api<Order>('/api/v1/orders', { method: 'POST', body })
+  } catch (error) {
+    if (error instanceof ApiError && error.status < 500) throw error
+    throw new Error("We couldn't confirm your order. Check your connection and try again. It won't be sent twice.")
+  }
+}
 
 const pages = (path: string, params: string[][] = []) => ({
   queryFn: ({ pageParam }: { pageParam: number | null }) => {

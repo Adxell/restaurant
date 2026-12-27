@@ -21,6 +21,18 @@ test('adds, changes and removes items, and remembers them', async () => {
   expect((await load()).get()).toEqual([{ menu_item_id: 1, quantity: 3 }])
 })
 
+test('keeps one request key until the cart changes', async () => {
+  const cart = await load()
+  cart.set({ menu_item_id: 1 }, 1)
+  const key = cart.requestKey()
+  expect(key).toMatch(/^[\d-]{7,64}$/)
+  vi.resetModules()
+  const reloaded = await load()
+  expect(reloaded.requestKey()).toBe(key)
+  reloaded.set({ menu_item_id: 1 }, 2)
+  expect(reloaded.requestKey()).not.toBe(key)
+})
+
 test.each([
   ['not JSON', '{oops'],
   ['not a list', '{"a":1}'],

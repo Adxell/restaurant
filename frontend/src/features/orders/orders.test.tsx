@@ -98,11 +98,35 @@ test('orders from the menu, and confirms again when the price changed', async ()
   expect(router.state.location.pathname).toBe('/orders/7')
   const placed = calls.filter(({ request }) => request === 'POST /orders')
   const lines = [{ menu_item_id: 1, quantity: 2 }]
-  expect(placed.map(({ body }) => body)).toEqual([
+  expect(placed.map(({ body }) => body)).toMatchObject([
     { lines, expected_total_cents: 2500 },
     { lines, expected_total_cents: 2600 },
   ])
   await waitFor(() => expect(cart.get()).toEqual([]))
+})
+
+const burgerQuote = (is_available = true) => ({
+  lines: [{ menu_item_id: 1, name: 'Burger', unit_price_cents: 1250, unit_discount_cents: 0, promotion_name: '', components: [], quantity: 1, is_available }],
+  subtotal_cents: 1250, discount_cents: 0, total_cents: 1250,
+})
+
+test('ordering again after a lost answer repeats the same request', async () => {
+  cart.set({ menu_item_id: 1 }, 1)
+  answers['POST /orders/quote'] = () => burgerQuote()
+  answers['POST /orders'] = () => {
+    throw new TypeError('Failed to fetch')
+  }
+  answers['GET /orders/7'] = () => order()
+  open('/cart')
+  await click('Place order')
+  await screen.findByText(/It won't be sent twice/)
+  answers['POST /orders'] = () => order()
+  await click('Place order')
+  await screen.findByRole('heading', { name: 'Order #7' })
+
+  const [first, second] = calls.filter(({ request }) => request === 'POST /orders')
+  expect((first!.body as { request_key: string }).request_key).toBeTruthy()
+  expect(second).toEqual(first)
 })
 
 test("an unavailable item blocks the order until it's removed", async () => {

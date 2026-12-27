@@ -22,6 +22,8 @@ export const api = async <T>(path: string, options: { method?: string; body?: un
     method: options.method ?? 'GET',
     headers: hasBody ? { 'Content-Type': 'application/json' } : undefined,
     body: hasBody ? JSON.stringify(options.body) : undefined,
+  }).catch(() => {
+    throw new Error("The restaurant couldn't be reached. Check your connection and try again.")
   })
   if (!res.ok) {
     // A proxy error may not be JSON.

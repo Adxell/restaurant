@@ -8,6 +8,7 @@ import { Price } from '@/features/menu/price'
 import { lineTotal, placeOrder, quoteQuery } from '@/features/orders/api'
 import { LineDetails } from '@/features/orders/line-details'
 import { OrderTotals } from '@/features/orders/order-totals'
+import { ApiError } from '@/lib/api'
 import { formatCents } from '@/lib/money'
 import { cart, maxQuantity, type Product, productKey, useCart } from './cart'
 
@@ -24,7 +25,9 @@ export const CartPage = () => {
       await navigate({ to: '/orders/$orderId', params: { orderId: String(id) } })
       cart.clear()
     },
-    onError: () => quote.refetch(),
+    onError: (error) => {
+      if (error instanceof ApiError && error.status === 409) quote.refetch()
+    },
   })
 
   if (lines.length === 0) {
@@ -131,7 +134,7 @@ export const CartPage = () => {
             size="lg"
             className="w-full"
             disabled={!upToDate || quote.isError || hasUnavailable || busy}
-            onClick={() => order.mutate({ lines, expected_total_cents: quote.data.total_cents })}
+            onClick={() => order.mutate({ lines, expected_total_cents: quote.data.total_cents, request_key: cart.requestKey() })}
           >
             {busy ? 'Placing your order…' : 'Place order'}
           </Button>

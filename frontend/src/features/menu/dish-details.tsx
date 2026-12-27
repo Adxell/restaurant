@@ -43,7 +43,7 @@ const Dish = ({ item }: { item: MenuItem }) => {
         )}
       </div>
       <div className="flex flex-col items-start gap-2">
-        <div className="flex w-full items-start justify-between gap-4 text-2xl font-semibold">
+        <div className="flex w-full flex-wrap items-start justify-between gap-x-4 text-3xl sm:text-4xl">
           <h1 className="min-w-0 break-words">{item.name}</h1>
           <Price cents={item.price_cents} discountCents={item.promotion?.discount_cents} />
         </div>

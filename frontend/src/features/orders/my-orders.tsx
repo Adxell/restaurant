@@ -13,7 +13,7 @@ export const MyOrders = () => {
   const orders = query.data?.pages.flatMap((page) => page.orders)
   return (
     <div className="mx-auto max-w-2xl space-y-4">
-      <h1 className="text-2xl font-semibold">Your orders</h1>
+      <h1 className="text-4xl">Your orders</h1>
       {query.isPending ? (
         <p role="status">Loading your orders…</p>
       ) : !orders ? (
@@ -30,10 +30,10 @@ export const MyOrders = () => {
           {orders.map((order) => (
             <li
               key={order.id}
-              className="relative space-y-1 rounded-xl border p-4 transition-shadow hover:shadow-md has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
+              className="relative space-y-1 rounded-xl border bg-card p-4 transition-shadow hover:shadow-md has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
             >
               <div className="flex items-center justify-between gap-4">
-                <h2 className="font-medium">
+                <h2 className="text-lg">
                   <Link
                     to="/orders/$orderId"
                     params={{ orderId: String(order.id) }}
@@ -49,7 +49,7 @@ export const MyOrders = () => {
               </p>
               <div className="flex justify-between gap-4 text-sm">
                 <span className="text-muted-foreground">{formatDateTime(order.created_at)}</span>
-                <span className="font-medium tabular-nums">{formatCents(order.total_cents)}</span>
+                <span className="font-heading tabular-nums">{formatCents(order.total_cents)}</span>
               </div>
             </li>
           ))}

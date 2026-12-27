@@ -6,7 +6,7 @@ export const AuthCard = ({ title, footer, children }: { title: string; footer: R
     <Card className="mx-auto w-full max-w-md">
       <CardHeader>
         <CardTitle>
-          <h1 className="text-xl">{title}</h1>
+          <h1 className="text-3xl">{title}</h1>
         </CardTitle>
       </CardHeader>
       <CardContent>{children}</CardContent>

@@ -28,7 +28,7 @@ export const AdminCombos = () => {
           header: 'Name',
           cell: ({ row }) => (
             <div className="min-w-32 break-words whitespace-normal">
-              <p className="font-medium">{row.original.name}</p>
+              <p className="font-heading">{row.original.name}</p>
               <p className="line-clamp-2 text-muted-foreground">{row.original.description}</p>
             </div>
           ),
@@ -58,8 +58,8 @@ export const AdminCombos = () => {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold">Combos</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-4xl">Combos</h1>
         <Button onClick={() => setEditing('new')}>
           <PlusIcon /> Add combo
         </Button>

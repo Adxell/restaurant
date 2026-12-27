@@ -48,7 +48,7 @@ export const ItemChecklist = ({ id, label, value, error, quantities, onValueChan
                 {quantities && quantity !== undefined && (
                   <select
                     aria-label={`Quantity of ${item.name}`}
-                    className="h-7 rounded-md border border-input bg-background px-1 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                    className="h-7 rounded-md border border-input bg-card px-1 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
                     value={quantity}
                     onChange={(e) => onValueChange({ ...value, [item.id]: Number(e.target.value) })}
                   >

@@ -58,7 +58,7 @@ const Promotions = () => {
     return promotionColumn.columns([
       promotionColumn.accessor('name', {
         header: 'Name',
-        cell: ({ row }) => <p className="min-w-28 font-medium break-words whitespace-normal">{row.original.name}</p>,
+        cell: ({ row }) => <p className="min-w-28 font-heading break-words whitespace-normal">{row.original.name}</p>,
       }),
       promotionColumn.accessor('discount_value', {
         header: 'Discount',
@@ -107,8 +107,8 @@ const Promotions = () => {
 
   return (
     <>
-      <div className="flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold">Promotions</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-4xl">Promotions</h1>
         <Button disabled={!sections} onClick={() => setEditing('new')}>
           <PlusIcon /> Add promotion
         </Button>
@@ -125,7 +125,7 @@ const Promotions = () => {
       ) : (
         sections.map((section) => (
           <section key={section.id} aria-label={section.name} className="space-y-1 pt-2">
-            <h2 className="font-medium break-words">{section.name}</h2>
+            <h2 className="text-lg break-words">{section.name}</h2>
             {section.description && (
               <p className="text-sm break-words whitespace-pre-line text-muted-foreground">{section.description}</p>
             )}
@@ -168,7 +168,7 @@ const Groups = () => {
       groupColumn.columns([
         groupColumn.accessor('name', {
           header: 'Name',
-          cell: ({ row }) => <p className="min-w-28 font-medium break-words whitespace-normal">{row.original.name}</p>,
+          cell: ({ row }) => <p className="min-w-28 font-heading break-words whitespace-normal">{row.original.name}</p>,
         }),
         groupColumn.accessor('description', {
           header: 'Description',
@@ -186,8 +186,8 @@ const Groups = () => {
   )
   return (
     <>
-      <div className="flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold">Promotion groups</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-4xl">Promotion groups</h1>
         <Button onClick={() => setEditing('new')}>
           <PlusIcon /> Add group
         </Button>

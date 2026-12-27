@@ -1,85 +1,55 @@
 import { Link } from '@tanstack/react-router'
-import { useState } from 'react'
+import salad from '@/assets/dishes/salad.webp'
+import { Drawing } from '@/components/drawing'
 import { Button } from '@/components/ui/button'
-import { AddToCart } from '@/features/cart/add-to-cart'
-import type { MenuItem } from '@/features/menu/api'
 import { DishPhoto } from '@/features/menu/dish-photo'
-import { DishVideo } from '@/features/menu/dish-video'
-import { Price } from '@/features/menu/price'
-import { cn } from '@/lib/utils'
+import { section, wideButton } from './styles'
 
-const firstVideo = 'margherita-pizza.mp4'
+const RoundText = () => (
+  <svg viewBox="0 0 100 100" aria-hidden className="mb-8 size-20 fill-foreground max-lg:hidden">
+    <path id="round-text" d="M50 14a36 36 0 1 1-.01 0" fill="none" />
+    <text className="text-[11.5px] font-bold tracking-[0.2em]">
+      <textPath href="#round-text">DELICIOUS FOOD • TO ORDER •</textPath>
+    </text>
+  </svg>
+)
 
-export const Hero = ({ items }: { items: MenuItem[] }) => {
-  const [chosenId, setChosenId] = useState<number>()
-  const [failedIds, setFailedIds] = useState<number[]>([])
-  const dishes = items.filter((item) => item.video && item.is_available && !failedIds.includes(item.id))
-  const dish =
-    dishes.find(({ id }) => id === chosenId) ?? dishes.find(({ video }) => video === firstVideo) ?? dishes[0]
-
-  return (
-    <section aria-labelledby="hero">
-      <div className="mx-auto max-w-[90rem] space-y-6 px-4 py-8 sm:px-8 lg:space-y-8">
-        <h1
-          id="hero"
-          className="text-[clamp(3rem,17.5vw,7rem)] leading-[0.88] tracking-tight text-balance lg:text-[clamp(7rem,11.2vw,10.5rem)] lg:whitespace-nowrap"
-        >
-          See what’s in it.
+export const Hero = () => (
+  <section aria-labelledby="hero" className="relative isolate overflow-x-clip">
+    <div className={`${section} grid items-center gap-14 pt-8 pb-24 lg:grid-cols-[1fr_30rem] lg:gap-24 lg:pt-12`}>
+      <div>
+        <RoundText />
+        <h1 id="hero" className="text-5xl leading-[1.05] text-balance sm:text-6xl lg:text-7xl">
+          We provide the best food for you
         </h1>
-        <div className="grid gap-6 lg:grid-cols-[1fr_2fr] lg:grid-rows-[auto_1fr] lg:gap-x-10">
-          <div className="space-y-4">
-            <p className="max-w-[34ch] text-lg leading-snug">
-              {dish
-                ? 'Pick a dish and watch it come apart, one ingredient at a time. Then order it here.'
-                : 'Look through the menu and order here.'}
-            </p>
-            <Button size="lg" variant={dish ? 'link' : 'default'} className={cn(dish && 'px-0 underline')} asChild>
-              <Link to="/menu">See the full menu</Link>
-            </Button>
-          </div>
-          {dish && (
-            <div className="min-w-0 space-y-3 lg:col-start-2 lg:row-span-2 lg:row-start-1">
-              <div className="overflow-hidden rounded-xl">
-                <DishVideo key={dish.id} item={dish} onError={() => setFailedIds((ids) => [...ids, dish.id])} />
-              </div>
-              <ul aria-label="Pick a dish" className="-m-1 flex gap-2 overflow-x-auto p-1">
-                {dishes.map((item) => (
-                  <li key={item.id} className="w-20 shrink-0 lg:w-auto lg:flex-1 lg:shrink">
-                    <button
-                      type="button"
-                      aria-label={item.name}
-                      aria-pressed={item === dish}
-                      title={item.name}
-                      onClick={() => setChosenId(item.id)}
-                      className="block w-full cursor-pointer overflow-hidden rounded-lg ring-ring outline-none hover:ring-2 focus-visible:ring-3 aria-pressed:ring-3"
-                    >
-                      <DishPhoto image={item.image} />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-          {dish && (
-            <div className="space-y-3 self-end">
-              <h2 className="text-3xl leading-none">
-                <Link
-                  to="/menu/$dishId"
-                  params={{ dishId: String(dish.id) }}
-                  className="underline-offset-4 hover:underline"
-                >
-                  {dish.name}
-                </Link>
-              </h2>
-              <p className="max-w-[36ch]">{dish.description}</p>
-              <p className="text-2xl">
-                <Price cents={dish.price_cents} discountCents={dish.promotion?.discount_cents} />
-              </p>
-              <AddToCart product={{ menu_item_id: dish.id }} name={dish.name} isAvailable />
-            </div>
-          )}
+        <p className="mt-6 max-w-[42ch] leading-relaxed text-muted-foreground">
+          See every ingredient before you choose, order in a few clicks and follow your order until it’s ready.
+        </p>
+        <div className="mt-8 flex flex-wrap gap-4">
+          <Button variant="dark" className={wideButton} asChild>
+            <Link to="/menu">Menu</Link>
+          </Button>
+          <Button className={wideButton} asChild>
+            <Link to="/" hash="ingredients">
+              See what’s in it
+            </Link>
+          </Button>
         </div>
       </div>
-    </section>
-  )
-}
+      <div className="relative ml-auto w-[82%] sm:w-[26rem] lg:w-full">
+        <Drawing name="rosemary" className="-top-20 -left-28 w-40 -rotate-[70deg] sm:w-48" />
+        <Drawing name="basil" className="-top-24 -right-20 w-52 rotate-12 sm:w-64" />
+        <Drawing name="rosemary" className="-right-24 -bottom-4 w-44 rotate-12 sm:w-52" />
+        <DishPhoto
+          image="classic-burger.jpg"
+          className="aspect-[4/5] overflow-hidden rounded-[5rem_2.5rem_5rem_1.5rem]"
+        />
+        <img
+          src={salad}
+          alt=""
+          className="absolute -bottom-10 -left-[24%] w-[68%] drop-shadow-[0_18px_22px_rgb(16_26_36/0.35)]"
+        />
+      </div>
+    </div>
+  </section>
+)

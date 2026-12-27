@@ -1,0 +1,26 @@
+import { PlusIcon } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { useMe } from '@/features/auth/api'
+import { cart, maxQuantity, type Product, productKey, useCart } from './cart'
+
+type Props = { product: Product; name: string; isAvailable: boolean }
+
+export const AddToCart = ({ product, name, isAvailable }: Props) => {
+  const me = useMe()
+  const quantity = useCart().find((line) => productKey(line) === productKey(product))?.quantity ?? 0
+  if (!isAvailable || me.data?.role === 'admin') return null
+  return (
+    <div className="flex items-center gap-3">
+      <Button
+        aria-label={`Add ${name} to cart`}
+        disabled={quantity >= maxQuantity}
+        onClick={() => cart.set(product, quantity + 1)}
+      >
+        <PlusIcon /> Add to cart
+      </Button>
+      <span role="status" className="text-sm text-muted-foreground">
+        {quantity > 0 && `${quantity} in cart`}
+      </span>
+    </div>
+  )
+}

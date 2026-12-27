@@ -1,0 +1,146 @@
+import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
+import { createColumnHelper } from '@tanstack/react-table'
+import { useMemo, useState } from 'react'
+import { DataTable, type features } from '@/components/data-table'
+import { FormError } from '@/components/form-error'
+import { QueryError } from '@/components/query-error'
+import { Button } from '@/components/ui/button'
+import { formatDateTime } from '@/lib/dates'
+import { formatCents } from '@/lib/money'
+import { type AdminAction, adminOrdersQuery, advanceOrder, type Order, type OrderStatus } from './api'
+import { LineDetails } from './line-details'
+import { LoadMore } from './load-more'
+import { RejectDialog } from './reject-dialog'
+import { StatusBadge, statusNames } from './status'
+
+const openStatuses: OrderStatus[] = ['pending', 'accepted', 'preparing']
+export const orderFilters = ['open', ...(Object.keys(statusNames) as OrderStatus[]), 'all'] as const
+export type OrderFilter = (typeof orderFilters)[number]
+
+const statusesOf = (filter: OrderFilter): OrderStatus[] =>
+  filter === 'open' ? openStatuses : filter === 'all' ? [] : [filter]
+
+const nextStep: Partial<Record<OrderStatus, { action: AdminAction; label: string }>> = {
+  pending: { action: 'accept', label: 'Accept' },
+  accepted: { action: 'prepare', label: 'Start preparing' },
+  preparing: { action: 'complete', label: 'Complete' },
+}
+
+const column = createColumnHelper<typeof features, Order>()
+
+export const AdminOrders = ({ filter }: { filter: OrderFilter }) => {
+  const query = useInfiniteQuery(adminOrdersQuery(statusesOf(filter)))
+  const orders = useMemo(() => query.data?.pages.flatMap((page) => page.orders), [query.data])
+  const [rejecting, setRejecting] = useState<Order | null>(null)
+  const queryClient = useQueryClient()
+  const { mutate, isPending, error } = useMutation({
+    mutationFn: advanceOrder,
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['orders'] }),
+  })
+
+  const columns = useMemo(
+    () =>
+      column.columns([
+        column.accessor('id', {
+          header: 'Order',
+          cell: ({ row: { original: order } }) => (
+            <>
+              <p className="font-medium">#{order.id}</p>
+              <p className="text-muted-foreground">{formatDateTime(order.created_at)}</p>
+            </>
+          ),
+        }),
+        column.accessor('customer_name', {
+          header: 'Customer',
+          cell: ({ row }) => <p className="min-w-24 break-words whitespace-normal">{row.original.customer_name}</p>,
+        }),
+        column.accessor('lines', {
+          header: 'Items',
+          cell: ({ row: { original: order } }) => (
+            <ul className="min-w-40 break-words whitespace-normal">
+              {order.lines.map((line, i) => (
+                <li key={i}>
+                  {line.quantity} × {line.name}
+                  <LineDetails line={line} />
+                </li>
+              ))}
+            </ul>
+          ),
+        }),
+        column.accessor('total_cents', {
+          header: 'Total',
+          cell: ({ row }) => <span className="tabular-nums">{formatCents(row.original.total_cents)}</span>,
+        }),
+        column.accessor('status', {
+          header: 'Status',
+          cell: ({ row: { original: order } }) => (
+            <>
+              <StatusBadge status={order.status} />
+              {order.rejection_reason && (
+                <p className="min-w-32 break-words whitespace-pre-line text-muted-foreground">{order.rejection_reason}</p>
+              )}
+            </>
+          ),
+        }),
+        column.display({
+          id: 'actions',
+          header: () => <span className="sr-only">Actions</span>,
+          cell: ({ row: { original: order } }) => {
+            const next = nextStep[order.status]
+            return (
+              next && (
+                <div className="flex justify-end gap-2">
+                  {order.status === 'pending' && (
+                    <Button
+                      variant="outline"
+                      disabled={isPending}
+                      aria-label={`Reject order ${order.id}`}
+                      onClick={() => setRejecting(order)}
+                    >
+                      Reject
+                    </Button>
+                  )}
+                  <Button
+                    disabled={isPending}
+                    aria-label={`${next.label} order ${order.id}`}
+                    onClick={() => mutate({ id: order.id, action: next.action })}
+                  >
+                    {next.label}
+                  </Button>
+                </div>
+              )
+            )
+          },
+        }),
+      ]),
+    [isPending, mutate],
+  )
+
+  return (
+    <div className="space-y-4">
+      <h1 className="text-2xl font-semibold">Orders</h1>
+      <nav aria-label="Filter orders" className="flex flex-wrap gap-1">
+        {orderFilters.map((value) => (
+          <Button key={value} variant={value === filter ? 'secondary' : 'ghost'} size="sm" asChild>
+            <Link to="/admin/orders" search={{ show: value }} aria-current={value === filter ? 'page' : undefined}>
+              {value === 'open' ? 'Open' : value === 'all' ? 'All' : statusNames[value]}
+            </Link>
+          </Button>
+        ))}
+      </nav>
+      <FormError error={error} />
+      {query.isPending ? (
+        <p role="status">Loading…</p>
+      ) : !orders ? (
+        <QueryError message="The orders couldn't be loaded." onRetry={() => query.refetch()} />
+      ) : orders.length === 0 ? (
+        <p className="text-muted-foreground">No orders here.</p>
+      ) : (
+        <DataTable columns={columns} data={orders} getRowId={(order) => String(order.id)} />
+      )}
+      <LoadMore query={query} />
+      {rejecting && <RejectDialog order={rejecting} onClose={() => setRejecting(null)} />}
+    </div>
+  )
+}

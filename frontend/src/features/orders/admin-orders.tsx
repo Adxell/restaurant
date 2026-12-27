@@ -146,7 +146,7 @@ export const AdminOrders = ({ filter }: { filter: OrderFilter }) => {
           columns={columns}
           data={orders}
           getRowId={(order) => String(order.id)}
-          className="max-md:[&_td:is(:nth-child(2),:nth-child(5))]:text-right max-md:[&_td:nth-child(3)]:col-span-2"
+          className="max-lg:[&_td:is(:nth-child(2),:nth-child(5))]:text-right max-lg:[&_td:nth-child(3)]:col-span-2"
         />
       )}
       <LoadMore query={query} label={oldestFirst ? 'Load newer orders' : 'Load older orders'} />

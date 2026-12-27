@@ -48,8 +48,8 @@ export const AdminCombos = () => {
           cell: ({ row }) =>
             row.original.is_available ? (
               <>
-                <span className="md:hidden">Available</span>
-                <span className="max-md:hidden">Yes</span>
+                <span className="lg:hidden">Available</span>
+                <span className="max-lg:hidden">Yes</span>
               </>
             ) : (
               <Badge variant="secondary">Item unavailable</Badge>
@@ -86,7 +86,7 @@ export const AdminCombos = () => {
           columns={columns}
           data={combos.data.combos}
           getRowId={(combo) => String(combo.id)}
-          className="max-md:[&_td:nth-child(-n+2)]:col-span-2 max-md:[&_td:nth-child(4)]:text-right"
+          className="max-lg:[&_td:nth-child(-n+2)]:col-span-2 max-lg:[&_td:nth-child(4)]:text-right"
         />
       )}
 

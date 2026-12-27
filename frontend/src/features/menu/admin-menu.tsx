@@ -74,7 +74,7 @@ export const AdminMenu = () => {
           columns={columns}
           data={items.data.items}
           getRowId={(item) => String(item.id)}
-          className="max-md:[&_td:first-child]:col-span-2"
+          className="max-lg:[&_td:first-child]:col-span-2"
         />
       )}
 
@@ -100,8 +100,8 @@ const AvailabilitySwitch = ({ item }: { item: MenuItem }) => {
   const queryClient = useQueryClient()
   const mutation = useMutation({ mutationFn: setItemAvailable, onSettled: () => refreshMenu(queryClient) })
   return (
-    <div className="flex flex-wrap items-center gap-2 max-md:justify-end">
-      <span aria-hidden className="md:hidden">
+    <div className="flex flex-wrap items-center gap-2 max-lg:justify-end">
+      <span aria-hidden className="lg:hidden">
         Available
       </span>
       <Switch

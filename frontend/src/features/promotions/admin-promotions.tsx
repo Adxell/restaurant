@@ -135,7 +135,7 @@ const Promotions = () => {
               columns={columns}
               data={section.promotions}
               getRowId={(p) => String(p.id)}
-              className="max-md:[&_td:nth-child(-n+3)]:col-span-2 max-md:[&_td:nth-child(5)]:text-right"
+              className="max-lg:[&_td:nth-child(-n+3)]:col-span-2 max-lg:[&_td:nth-child(5)]:text-right"
             />
           </section>
         ))
@@ -211,7 +211,7 @@ const Groups = () => {
           columns={columns}
           data={groups.data.groups}
           getRowId={(group) => String(group.id)}
-          className="max-md:[&_td]:col-span-2"
+          className="max-lg:[&_td]:col-span-2"
         />
       )}
       {editing && (

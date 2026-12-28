@@ -45,7 +45,15 @@ export const AdminCombos = () => {
         }),
         column.accessor('is_available', {
           header: 'Available',
-          cell: ({ row }) => (row.original.is_available ? 'Yes' : <Badge variant="secondary">Item unavailable</Badge>),
+          cell: ({ row }) =>
+            row.original.is_available ? (
+              <>
+                <span className="lg:hidden">Available</span>
+                <span className="max-lg:hidden">Yes</span>
+              </>
+            ) : (
+              <Badge variant="secondary">Item unavailable</Badge>
+            ),
         }),
         column.display({
           id: 'actions',
@@ -74,7 +82,12 @@ export const AdminCombos = () => {
       ) : combos.data.combos.length === 0 ? (
         <p className="text-muted-foreground">No combos yet. Add the first one.</p>
       ) : (
-        <DataTable columns={columns} data={combos.data.combos} getRowId={(combo) => String(combo.id)} />
+        <DataTable
+          columns={columns}
+          data={combos.data.combos}
+          getRowId={(combo) => String(combo.id)}
+          className="max-lg:[&_td:nth-child(-n+2)]:col-span-2 max-lg:[&_td:nth-child(4)]:text-right"
+        />
       )}
 
       {editing && (

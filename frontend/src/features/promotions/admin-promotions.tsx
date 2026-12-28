@@ -67,6 +67,7 @@ const Promotions = () => {
         cell: ({ row: { original: p } }) => (
           <span className="tabular-nums">
             {p.discount_type === 'percent' ? `${p.discount_value}%` : formatCents(p.discount_value)}
+            <span className="lg:hidden"> off</span>
           </span>
         ),
       }),
@@ -131,7 +132,12 @@ const Promotions = () => {
             {section.description && (
               <p className="text-sm break-words whitespace-pre-line text-muted-foreground">{section.description}</p>
             )}
-            <DataTable columns={columns} data={section.promotions} getRowId={(p) => String(p.id)} />
+            <DataTable
+              columns={columns}
+              data={section.promotions}
+              getRowId={(p) => String(p.id)}
+              className="max-lg:[&_td:nth-child(-n+3)]:col-span-2 max-lg:[&_td:nth-child(5)]:text-right"
+            />
           </section>
         ))
       )}
@@ -202,7 +208,12 @@ const Groups = () => {
       ) : groups.data.groups.length === 0 ? (
         <p className="text-muted-foreground">No groups yet. Groups keep related promotions together.</p>
       ) : (
-        <DataTable columns={columns} data={groups.data.groups} getRowId={(group) => String(group.id)} />
+        <DataTable
+          columns={columns}
+          data={groups.data.groups}
+          getRowId={(group) => String(group.id)}
+          className="max-lg:[&_td]:col-span-2"
+        />
       )}
       {editing && (
         <EditDialog title={editing === 'new' ? 'Add group' : 'Edit group'} onClose={() => setEditing(null)}>

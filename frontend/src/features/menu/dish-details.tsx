@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { QueryError } from '@/components/query-error'
 import { Badge } from '@/components/ui/badge'
 import { AddToCart } from '@/features/cart/add-to-cart'
+import { usePageTitle } from '@/hooks/use-page-title'
 import { type MenuItem, menuQuery } from './api'
 import { DishPhoto } from './dish-photo'
 import { DishVideo } from './dish-video'
@@ -32,6 +33,7 @@ export const DishDetails = ({ dishId }: { dishId: string }) => {
 }
 
 const Dish = ({ item }: { item: MenuItem }) => {
+  usePageTitle(item.name)
   const [videoFailed, setVideoFailed] = useState(false)
   return (
     <article className="space-y-6">

@@ -1,6 +1,6 @@
 import { infiniteQueryOptions, keepPreviousData, queryOptions } from '@tanstack/react-query'
 import type { CartLine, Product } from '@/features/cart/cart'
-import { api } from '@/lib/api'
+import { api, ApiError } from '@/lib/api'
 
 export type OrderStatus = 'pending' | 'accepted' | 'preparing' | 'completed' | 'rejected' | 'cancelled'
 
@@ -31,7 +31,7 @@ export type Quote = Totals & {
   lines: (OrderLine & Product & { is_available: boolean })[]
 }
 
-type Page = { orders: Order[]; next_before: number | null }
+type Page = { orders: Order[]; next_cursor: number | null }
 
 const refreshEvery = 10_000
 
@@ -46,16 +46,24 @@ export const quoteQuery = (lines: CartLine[]) =>
     placeholderData: keepPreviousData,
   })
 
-export const placeOrder = (body: { lines: CartLine[]; expected_total_cents: number }) =>
-  api<Order>('/api/v1/orders', { method: 'POST', body })
+type OrderInput = { lines: CartLine[]; expected_total_cents: number; request_key: string }
+
+export const placeOrder = async (body: OrderInput) => {
+  try {
+    return await api<Order>('/api/v1/orders', { method: 'POST', body })
+  } catch (error) {
+    if (error instanceof ApiError && error.status < 500) throw error
+    throw new Error("We couldn't confirm your order. Check your connection and try again. It won't be sent twice.")
+  }
+}
 
 const pages = (path: string, params: string[][] = []) => ({
   queryFn: ({ pageParam }: { pageParam: number | null }) => {
-    const query = new URLSearchParams(pageParam === null ? params : [...params, ['before', String(pageParam)]])
+    const query = new URLSearchParams(pageParam === null ? params : [...params, ['cursor', String(pageParam)]])
     return api<Page>(query.size > 0 ? `${path}?${query}` : path)
   },
   initialPageParam: null as number | null,
-  getNextPageParam: (last: Page) => last.next_before,
+  getNextPageParam: (last: Page) => last.next_cursor,
   refetchInterval: refreshEvery,
 })
 
@@ -70,10 +78,14 @@ export const myOrderQuery = (id: string) =>
 
 export const cancelOrder = (id: number) => api<Order>(`/api/v1/orders/${id}/cancel`, { method: 'POST' })
 
-export const adminOrdersQuery = (statuses: OrderStatus[]) =>
+/** Orders the kitchen still has to work on come oldest first, so nobody is left waiting. */
+export const adminOrdersQuery = (statuses: OrderStatus[], oldestFirst: boolean) =>
   infiniteQueryOptions({
     queryKey: ['orders', 'admin', statuses],
-    ...pages('/api/v1/admin/orders', statuses.map((status) => ['status', status])),
+    ...pages('/api/v1/admin/orders', [
+      ...statuses.map((status) => ['status', status]),
+      ...(oldestFirst ? [['sort', 'oldest']] : []),
+    ]),
   })
 
 export type AdminAction = 'accept' | 'prepare' | 'complete'

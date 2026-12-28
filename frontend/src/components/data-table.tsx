@@ -1,5 +1,6 @@
 import { type ColumnDef, type RowData, tableFeatures, useTable } from '@tanstack/react-table'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { cn } from '@/lib/utils'
 
 export const features = tableFeatures({})
 
@@ -8,12 +9,13 @@ type Props<T extends RowData> = {
   columns: ColumnDef<typeof features, T, any>[]
   data: T[]
   getRowId: (row: T) => string
+  className?: string
 }
 
-export const DataTable = <T extends RowData>({ columns, data, getRowId }: Props<T>) => {
+export const DataTable = <T extends RowData>({ columns, data, getRowId, className }: Props<T>) => {
   const table = useTable({ features, columns, data, getRowId })
   return (
-    <div className="overflow-hidden rounded-xl border bg-card">
+    <div className={cn('overflow-hidden rounded-xl border bg-card', className)}>
       <Table>
         <TableHeader>
           {table.getHeaderGroups().map((group) => (

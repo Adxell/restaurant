@@ -70,6 +70,7 @@ func (s *Service) postOrder(w http.ResponseWriter, r *http.Request) {
 	var in struct {
 		Lines              []lineInput `json:"lines"`
 		ExpectedTotalCents *int64      `json:"expected_total_cents"`
+		RequestKey         string      `json:"request_key"`
 	}
 	if !httpx.ReadJSON(w, r, &in) {
 		return
@@ -82,7 +83,11 @@ func (s *Service) postOrder(w http.ResponseWriter, r *http.Request) {
 		invalid(w, "The expected total is required.", nil)
 		return
 	}
-	o, err := s.place(r.Context(), auth.CurrentUser(r.Context()).ID, in.Lines, *in.ExpectedTotalCents)
+	if len(in.RequestKey) > maxKey {
+		invalid(w, "The request key is too long.", nil)
+		return
+	}
+	o, err := s.place(r.Context(), auth.CurrentUser(r.Context()).ID, in.Lines, *in.ExpectedTotalCents, in.RequestKey)
 	respond(w, http.StatusCreated, o, err)
 }
 
@@ -94,17 +99,25 @@ func (s *Service) adminList(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	switch r.URL.Query().Get("sort") {
+	case "":
+	case "oldest":
+		f.oldestFirst = true
+	default:
+		invalid(w, "Unknown sort order.", nil)
+		return
+	}
 	s.list(w, r, f)
 }
 
 func (s *Service) list(w http.ResponseWriter, r *http.Request, f filter) {
-	if v := r.URL.Query().Get("before"); v != "" {
-		before, err := strconv.ParseInt(v, 10, 64)
-		if err != nil || before <= 0 {
+	if v := r.URL.Query().Get("cursor"); v != "" {
+		cursor, err := strconv.ParseInt(v, 10, 64)
+		if err != nil || cursor <= 0 {
 			invalid(w, "Unknown page.", nil)
 			return
 		}
-		f.before = before
+		f.cursor = cursor
 	}
 	found, more, err := s.find(r.Context(), f)
 	if err != nil {
@@ -115,7 +128,7 @@ func (s *Service) list(w http.ResponseWriter, r *http.Request, f filter) {
 	if more {
 		next = &found[len(found)-1].ID
 	}
-	httpx.WriteJSON(w, http.StatusOK, map[string]any{"orders": found, "next_before": next})
+	httpx.WriteJSON(w, http.StatusOK, map[string]any{"orders": found, "next_cursor": next})
 }
 
 func (s *Service) postReject(w http.ResponseWriter, r *http.Request) {

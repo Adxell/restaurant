@@ -26,6 +26,9 @@ The first two happen many times a day. Never add a step to them.
 - A rejected order shows the restaurant's reason.
 - After logging in, people return to where they were, with their cart.
 - A finished order never goes back.
+- Pressing "Place order" again after a lost answer never makes a second order.
+- The kitchen sees open orders with the oldest first.
+- An orders page that stops updating says so.
 
 ## Decided already
 

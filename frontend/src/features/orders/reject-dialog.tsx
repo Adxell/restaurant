@@ -36,7 +36,11 @@ export const RejectDialog = ({ order, onClose }: { order: Order; onClose: () => 
 
   return (
     <Dialog open onOpenChange={onClose}>
-      <DialogContent className="max-h-[calc(100svh-2rem)] overflow-y-auto" onCloseAutoFocus={returnFocus}>
+      <DialogContent
+        className="max-h-[calc(100svh-2rem)] overflow-y-auto"
+        onCloseAutoFocus={returnFocus}
+        onInteractOutside={(e) => e.preventDefault()}
+      >
         <DialogHeader>
           <DialogTitle>Reject order #{order.id}</DialogTitle>
           <DialogDescription>{order.customer_name} will see the reason.</DialogDescription>

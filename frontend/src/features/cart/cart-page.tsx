@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { MinusIcon, PlusIcon, Trash2Icon } from 'lucide-react'
+import { useRef } from 'react'
 import { FormError } from '@/components/form-error'
 import { QueryError } from '@/components/query-error'
 import { Button } from '@/components/ui/button'
@@ -8,10 +9,14 @@ import { Price } from '@/features/menu/price'
 import { lineTotal, placeOrder, quoteQuery } from '@/features/orders/api'
 import { LineDetails } from '@/features/orders/line-details'
 import { OrderTotals } from '@/features/orders/order-totals'
+import { usePageTitle } from '@/hooks/use-page-title'
+import { ApiError } from '@/lib/api'
 import { formatCents } from '@/lib/money'
 import { cart, maxQuantity, type Product, productKey, useCart } from './cart'
 
 export const CartPage = () => {
+  usePageTitle('Your cart')
+  const heading = useRef<HTMLHeadingElement>(null)
   const lines = useCart()
   const quote = useQuery(quoteQuery(lines))
   const queryClient = useQueryClient()
@@ -24,13 +29,17 @@ export const CartPage = () => {
       await navigate({ to: '/orders/$orderId', params: { orderId: String(id) } })
       cart.clear()
     },
-    onError: () => quote.refetch(),
+    onError: (error) => {
+      if (error instanceof ApiError && error.status === 409) quote.refetch()
+    },
   })
 
   if (lines.length === 0) {
     return (
       <div className="space-y-4">
-        <h1 className="text-4xl">Your cart</h1>
+        <h1 ref={heading} tabIndex={-1} className="text-4xl outline-none">
+        Your cart
+      </h1>
         <p className="text-muted-foreground">Your cart is empty.</p>
         <Button asChild>
           <Link to="/menu">See the menu</Link>
@@ -50,7 +59,9 @@ export const CartPage = () => {
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <h1 className="text-4xl">Your cart</h1>
+      <h1 ref={heading} tabIndex={-1} className="text-4xl outline-none">
+        Your cart
+      </h1>
       {!quote.data ? (
         quote.isPending ? (
           <p role="status">Loading your cart…</p>
@@ -108,7 +119,11 @@ export const CartPage = () => {
                       size="icon"
                       aria-label={`Remove ${item.name}`}
                       disabled={busy}
-                      onClick={() => setQuantity(line, 0)}
+                      onClick={() => {
+                        // The button disappears, and would leave the keyboard nowhere.
+                        heading.current?.focus({ preventScroll: true })
+                        setQuantity(line, 0)
+                      }}
                     >
                       <Trash2Icon />
                     </Button>
@@ -131,7 +146,7 @@ export const CartPage = () => {
             size="lg"
             className="w-full"
             disabled={!upToDate || quote.isError || hasUnavailable || busy}
-            onClick={() => order.mutate({ lines, expected_total_cents: quote.data.total_cents })}
+            onClick={() => order.mutate({ lines, expected_total_cents: quote.data.total_cents, request_key: cart.requestKey() })}
           >
             {busy ? 'Placing your order…' : 'Place order'}
           </Button>

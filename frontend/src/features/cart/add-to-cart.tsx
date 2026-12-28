@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import { PlusIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useMe } from '@/features/auth/api'
@@ -10,7 +11,7 @@ export const AddToCart = ({ product, name, isAvailable, className }: Props) => {
   const quantity = useCart().find((line) => productKey(line) === productKey(product))?.quantity ?? 0
   if (!isAvailable || me.data?.role === 'admin') return null
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex flex-wrap items-center gap-x-3">
       <Button
         className={className}
         aria-label={`Add ${name} to cart`}
@@ -22,6 +23,11 @@ export const AddToCart = ({ product, name, isAvailable, className }: Props) => {
       <span role="status" className="text-sm text-muted-foreground">
         {quantity > 0 && `${quantity} in cart`}
       </span>
+      {quantity > 0 && (
+        <Link to="/cart" className="py-2 text-sm font-medium underline underline-offset-4">
+          View cart
+        </Link>
+      )}
     </div>
   )
 }

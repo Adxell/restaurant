@@ -6,11 +6,14 @@ import { DataTable, type features } from '@/components/data-table'
 import { FormError } from '@/components/form-error'
 import { QueryError } from '@/components/query-error'
 import { Button } from '@/components/ui/button'
+import { usePageTitle } from '@/hooks/use-page-title'
 import { formatDateTime } from '@/lib/dates'
 import { formatCents } from '@/lib/money'
-import { type AdminAction, adminOrdersQuery, advanceOrder, type Order, type OrderStatus } from './api'
+import { cn } from '@/lib/utils'
+import { type AdminAction, adminOrdersQuery, advanceOrder, isFinal, type Order, type OrderStatus } from './api'
 import { LineDetails } from './line-details'
 import { LoadMore } from './load-more'
+import { OutOfDate } from './out-of-date'
 import { RejectDialog } from './reject-dialog'
 import { StatusBadge, statusNames } from './status'
 
@@ -27,10 +30,20 @@ const nextStep: Partial<Record<OrderStatus, { action: AdminAction; label: string
   preparing: { action: 'complete', label: 'Complete' },
 }
 
+/** On phones each order is a block, so its buttons are always in view. */
+const blocksOnPhones = cn(
+  'max-md:[&_:is(table,tbody)]:block max-md:[&_thead]:sr-only',
+  'max-md:[&_tbody_tr]:grid max-md:[&_tbody_tr]:grid-cols-2 max-md:[&_tbody_tr]:gap-y-1 max-md:[&_tbody_tr]:p-2',
+  'max-md:[&_td:is(:nth-child(2),:nth-child(5))]:text-right max-md:[&_td:is(:nth-child(3),:nth-child(6))]:col-span-2',
+  'max-md:[&_td:empty]:hidden',
+)
+
 const column = createColumnHelper<typeof features, Order>()
 
 export const AdminOrders = ({ filter }: { filter: OrderFilter }) => {
-  const query = useInfiniteQuery(adminOrdersQuery(statusesOf(filter)))
+  usePageTitle('Orders')
+  const oldestFirst = filter !== 'all' && !statusesOf(filter).some(isFinal)
+  const query = useInfiniteQuery(adminOrdersQuery(statusesOf(filter), oldestFirst))
   const orders = useMemo(() => query.data?.pages.flatMap((page) => page.orders), [query.data])
   const [rejecting, setRejecting] = useState<Order | null>(null)
   const queryClient = useQueryClient()
@@ -130,6 +143,7 @@ export const AdminOrders = ({ filter }: { filter: OrderFilter }) => {
         ))}
       </nav>
       <FormError error={error} />
+      <OutOfDate query={query} />
       {query.isPending ? (
         <p role="status">Loading…</p>
       ) : !orders ? (
@@ -137,9 +151,14 @@ export const AdminOrders = ({ filter }: { filter: OrderFilter }) => {
       ) : orders.length === 0 ? (
         <p className="text-muted-foreground">No orders here.</p>
       ) : (
-        <DataTable columns={columns} data={orders} getRowId={(order) => String(order.id)} />
+        <DataTable
+          columns={columns}
+          data={orders}
+          getRowId={(order) => String(order.id)}
+          className={blocksOnPhones}
+        />
       )}
-      <LoadMore query={query} />
+      <LoadMore query={query} label={oldestFirst ? 'Load newer orders' : 'Load older orders'} />
       {rejecting && <RejectDialog order={rejecting} onClose={() => setRejecting(null)} />}
     </div>
   )

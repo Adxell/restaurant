@@ -9,6 +9,7 @@ import { RemoveDialog } from '@/components/remove-dialog'
 import { RowActions } from '@/components/row-actions'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { usePageTitle } from '@/hooks/use-page-title'
 import { formatCents } from '@/lib/money'
 import { adminCombosQuery, type Combo, comboContents, refreshMenu, removeCombo } from './api'
 import { ComboForm } from './combo-form'
@@ -16,6 +17,7 @@ import { ComboForm } from './combo-form'
 const column = createColumnHelper<typeof features, Combo>()
 
 export const AdminCombos = () => {
+  usePageTitle('Combos')
   const queryClient = useQueryClient()
   const combos = useQuery(adminCombosQuery)
   const [editing, setEditing] = useState<Combo | 'new' | null>(null)

@@ -18,6 +18,7 @@ const (
 	maxLines    = 50
 	maxQuantity = 99
 	pageSize    = 50
+	maxKey      = 64
 )
 
 const (
@@ -231,10 +232,17 @@ type Service struct{ db *pgxpool.Pool }
 func New(db *pgxpool.Pool) *Service { return &Service{db} }
 
 // place saves an order at the current prices. expectedTotal is what the
-// customer saw, and is only used to notice a change.
-func (s *Service) place(ctx context.Context, userID int64, lines []lineInput, expectedTotal int64) (Order, error) {
+// customer saw, and is only used to notice a change. If the customer already
+// placed an order with this key, it returns that order. An empty key never matches.
+func (s *Service) place(ctx context.Context, userID int64, lines []lineInput, expectedTotal int64, key string) (Order, error) {
 	var id int64
 	err := pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
+		findPlaced := func() error {
+			return tx.QueryRow(ctx, `SELECT id FROM orders WHERE user_id = $1 AND request_key = $2`, userID, key).Scan(&id)
+		}
+		if err := findPlaced(); !errors.Is(err, pgx.ErrNoRows) {
+			return err
+		}
 		q, err := price(ctx, tx, lines, "FOR SHARE")
 		if err != nil {
 			return err
@@ -245,8 +253,13 @@ func (s *Service) place(ctx context.Context, userID int64, lines []lineInput, ex
 		if q.TotalCents != expectedTotal {
 			return errTotalChanged
 		}
-		err = tx.QueryRow(ctx, `INSERT INTO orders (user_id, subtotal_cents, discount_cents, total_cents)
-			VALUES ($1, $2, $3, $4) RETURNING id`, userID, q.SubtotalCents, q.DiscountCents, q.TotalCents).Scan(&id)
+		err = tx.QueryRow(ctx, `INSERT INTO orders (user_id, subtotal_cents, discount_cents, total_cents, request_key)
+			VALUES ($1, $2, $3, $4, NULLIF($5, '')) ON CONFLICT (user_id, request_key) DO NOTHING RETURNING id`,
+			userID, q.SubtotalCents, q.DiscountCents, q.TotalCents, key).Scan(&id)
+		if errors.Is(err, pgx.ErrNoRows) {
+			// The same request arrived twice at once, and the other one won.
+			return findPlaced()
+		}
 		if err != nil {
 			return err
 		}
@@ -275,18 +288,24 @@ func (s *Service) place(ctx context.Context, userID int64, lines []lineInput, ex
 }
 
 type filter struct {
-	id, userID, before int64
+	id, userID, cursor int64
 	statuses           []string
+	oldestFirst        bool
 }
 
+// find returns one page. cursor is the last order of the previous page.
 func (s *Service) find(ctx context.Context, f filter) ([]Order, bool, error) {
+	after, order := "<", "DESC"
+	if f.oldestFirst {
+		after, order = ">", "ASC"
+	}
 	rows, err := s.db.Query(ctx, `SELECT o.id, u.first_name || ' ' || u.last_name, o.status,
 			COALESCE(o.rejection_reason, ''), o.subtotal_cents, o.discount_cents, o.total_cents, o.created_at, o.updated_at
 		FROM orders o JOIN users u ON u.id = o.user_id
-		WHERE ($1 = 0 OR o.id = $1) AND ($2 = 0 OR o.user_id = $2) AND ($3 = 0 OR o.id < $3)
+		WHERE ($1 = 0 OR o.id = $1) AND ($2 = 0 OR o.user_id = $2) AND ($3 = 0 OR o.id `+after+` $3)
 			AND (cardinality($4::text[]) = 0 OR o.status = ANY($4))
-		ORDER BY o.id DESC LIMIT $5`,
-		f.id, f.userID, f.before, append([]string{}, f.statuses...), pageSize+1)
+		ORDER BY o.id `+order+` LIMIT $5`,
+		f.id, f.userID, f.cursor, append([]string{}, f.statuses...), pageSize+1)
 	if err != nil {
 		return nil, false, err
 	}
@@ -368,7 +387,9 @@ var (
 // change the same order at once, only one succeeds. userID works as in get;
 // reason is only for rejections.
 func (s *Service) apply(ctx context.Context, c change, id, userID int64, reason string) (Order, error) {
-	tag, err := s.db.Exec(ctx, `UPDATE orders SET status = $1, rejection_reason = NULLIF($2, ''), updated_at = now()
+	// A finished order gives up its key, so the same cart can be ordered again.
+	tag, err := s.db.Exec(ctx, `UPDATE orders SET status = $1, rejection_reason = NULLIF($2, ''), updated_at = now(),
+			request_key = CASE WHEN $1 IN ('completed', 'rejected', 'cancelled') THEN NULL ELSE request_key END
 		WHERE id = $3 AND ($4 = 0 OR user_id = $4) AND status = ANY($5)`, c.to, reason, id, userID, c.from)
 	if err != nil {
 		return Order{}, err

@@ -2,18 +2,22 @@ import { useInfiniteQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { QueryError } from '@/components/query-error'
 import { Button } from '@/components/ui/button'
+import { usePageTitle } from '@/hooks/use-page-title'
 import { formatDateTime } from '@/lib/dates'
 import { formatCents } from '@/lib/money'
 import { myOrdersQuery } from './api'
 import { LoadMore } from './load-more'
+import { OutOfDate } from './out-of-date'
 import { StatusBadge } from './status'
 
 export const MyOrders = () => {
+  usePageTitle('Your orders')
   const query = useInfiniteQuery(myOrdersQuery)
   const orders = query.data?.pages.flatMap((page) => page.orders)
   return (
     <div className="mx-auto max-w-2xl space-y-4">
       <h1 className="text-4xl">Your orders</h1>
+      <OutOfDate query={query} />
       {query.isPending ? (
         <p role="status">Loading your orders…</p>
       ) : !orders ? (
@@ -55,7 +59,7 @@ export const MyOrders = () => {
           ))}
         </ul>
       )}
-      <LoadMore query={query} />
+      <LoadMore query={query} label="Load older orders" />
     </div>
   )
 }

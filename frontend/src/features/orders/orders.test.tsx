@@ -83,6 +83,7 @@ test('orders from the menu, and confirms again when the price changed', async ()
   const router = open('/menu')
   await click('Add Burger to cart')
   await screen.findByText('1 in cart')
+  expect((await screen.findByRole('link', { name: 'View cart' })).getAttribute('href')).toBe('/cart')
   fireEvent.click(await screen.findByRole('link', { name: 'Cart, 1 item' }))
   await click('One more Burger')
   await screen.findAllByText('$25.00')
@@ -96,13 +97,50 @@ test('orders from the menu, and confirms again when the price changed', async ()
   await screen.findByRole('heading', { name: 'Order #7' })
 
   expect(router.state.location.pathname).toBe('/orders/7')
+  expect(document.title).toBe('Order #7 · Restaurant')
   const placed = calls.filter(({ request }) => request === 'POST /orders')
   const lines = [{ menu_item_id: 1, quantity: 2 }]
-  expect(placed.map(({ body }) => body)).toEqual([
+  expect(placed.map(({ body }) => body)).toMatchObject([
     { lines, expected_total_cents: 2500 },
     { lines, expected_total_cents: 2600 },
   ])
   await waitFor(() => expect(cart.get()).toEqual([]))
+})
+
+const burgerQuote = (is_available = true) => ({
+  lines: [{ menu_item_id: 1, name: 'Burger', unit_price_cents: 1250, unit_discount_cents: 0, promotion_name: '', components: [], quantity: 1, is_available }],
+  subtotal_cents: 1250, discount_cents: 0, total_cents: 1250,
+})
+
+test('offers to log in again when the login expired', async () => {
+  cart.set({ menu_item_id: 1 }, 1)
+  answers['POST /orders/quote'] = () => burgerQuote()
+  answers['POST /orders'] = () => failure(401, 'unauthenticated', 'Please log in.')
+  const router = open('/cart')
+  await click('Place order')
+  role = null
+  fireEvent.click(await screen.findByRole('link', { name: 'Log in again' }))
+  await screen.findByLabelText('Password')
+  expect(router.state.location.search).toEqual({ redirect: '/cart' })
+})
+
+test('ordering again after a lost answer repeats the same request', async () => {
+  cart.set({ menu_item_id: 1 }, 1)
+  answers['POST /orders/quote'] = () => burgerQuote()
+  answers['POST /orders'] = () => {
+    throw new TypeError('Failed to fetch')
+  }
+  answers['GET /orders/7'] = () => order()
+  open('/cart')
+  await click('Place order')
+  await screen.findByText(/It won't be sent twice/)
+  answers['POST /orders'] = () => order()
+  await click('Place order')
+  await screen.findByRole('heading', { name: 'Order #7' })
+
+  const [first, second] = calls.filter(({ request }) => request === 'POST /orders')
+  expect((first!.body as { request_key: string }).request_key).toBeTruthy()
+  expect(second).toEqual(first)
 })
 
 test("an unavailable item blocks the order until it's removed", async () => {
@@ -116,12 +154,15 @@ test("an unavailable item blocks the order until it's removed", async () => {
   expect((await button('Place order')).disabled).toBe(true)
   await click('Remove Burger')
   await screen.findByText('Your cart is empty.')
+  expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Your cart' }))
 })
 
 test('visitors log in to see their cart, and admins cannot order', async () => {
   role = null
+  cart.set({ menu_item_id: 1 }, 1)
   const router = open('/cart')
   await button('Log in')
+  await screen.findByText(/Your cart is saved/)
   expect(router.state.location.search).toEqual({ redirect: '/cart' })
   cleanup()
 
@@ -151,6 +192,19 @@ test('cancels an order, and explains when it is too late', async () => {
   expect(screen.queryByRole('button', { name: 'Cancel order' })).toBeNull()
 })
 
+test('warns when the kitchen list stops updating', async () => {
+  role = 'admin'
+  const path = 'GET /admin/orders?status=pending&status=accepted&status=preparing&sort=oldest'
+  answers[path] = () => ({ orders: [order()], next_cursor: null })
+  answers['POST /admin/orders/7/accept'] = () => order({ status: 'accepted' })
+  open('/admin/orders')
+  await button('Accept order 7')
+  answers[path] = () => failure(500, 'internal', 'Something went wrong.')
+  await click('Accept order 7')
+  await screen.findByText('This page stopped updating')
+  await screen.findByText('#7')
+})
+
 test('shows why an order was rejected', async () => {
   answers['GET /orders/7'] = () => order({ status: 'rejected', rejection_reason: 'Out of beef' })
   open('/orders/7')
@@ -165,8 +219,8 @@ test("says when an order isn't found", async () => {
 })
 
 test('loads older orders', async () => {
-  answers['GET /orders'] = () => ({ orders: [order()], next_before: 7 })
-  answers['GET /orders?before=7'] = () => ({ orders: [order({ id: 3 })], next_before: null })
+  answers['GET /orders'] = () => ({ orders: [order()], next_cursor: 7 })
+  answers['GET /orders?cursor=7'] = () => ({ orders: [order({ id: 3 })], next_cursor: null })
   open('/orders')
   await screen.findByText('Order #7')
   await click('Load older orders')
@@ -177,7 +231,7 @@ test('loads older orders', async () => {
 test('admins move an order forward and need a reason to reject it', async () => {
   role = 'admin'
   let orders = [order(), order({ id: 8 })]
-  answers['GET /admin/orders?status=pending&status=accepted&status=preparing'] = () => ({ orders, next_before: null })
+  answers['GET /admin/orders?status=pending&status=accepted&status=preparing&sort=oldest'] = () => ({ orders, next_cursor: null })
   answers['POST /admin/orders/7/accept'] = () => (orders = [order({ status: 'accepted' }), order({ id: 8 })])[0]
   answers['POST /admin/orders/8/reject'] = () => {
     orders = [orders[0]!]

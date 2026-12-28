@@ -9,6 +9,7 @@ export const productKey = (product: Product) =>
 
 export const maxQuantity = 99
 const key = 'cart'
+const requestKeyName = 'cart-request-key'
 const listeners = new Set<() => void>()
 
 const isWhole = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) > 0
@@ -31,10 +32,13 @@ const read = (): CartLine[] => {
 }
 
 let lines = read()
+let requestKey = ''
 
 const update = (next: CartLine[]) => {
   lines = next
+  requestKey = ''
   try {
+    localStorage.removeItem(requestKeyName)
     localStorage.setItem(key, JSON.stringify(next))
   } catch {
     // Storage is blocked or full: the cart still works until the page closes.
@@ -59,6 +63,21 @@ export const cart = {
     else update([...lines, line])
   },
   clear: () => update([]),
+  /**
+   * Stays the same until the cart changes, even after a reload, so the API can
+   * tell a repeated attempt from a new order.
+   */
+  requestKey: () => {
+    // Not randomUUID, which only exists on HTTPS and localhost.
+    requestKey ||= crypto.getRandomValues(new Uint32Array(4)).join('-')
+    try {
+      requestKey = localStorage.getItem(requestKeyName) ?? requestKey
+      localStorage.setItem(requestKeyName, requestKey)
+    } catch {
+      // Storage is blocked: the key lasts until the page closes.
+    }
+    return requestKey
+  },
 }
 
 const subscribe = (listener: () => void) => {

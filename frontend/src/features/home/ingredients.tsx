@@ -92,7 +92,7 @@ export const Ingredients = ({ items }: { items: MenuItem[] }) => {
                 aria-pressed={item === dish}
                 title={item.name}
                 onClick={() => setChosenId(item.id)}
-                className="block w-full cursor-pointer rounded-full ring-foreground ring-offset-2 outline-none hover:ring-2 focus-visible:ring-3 aria-pressed:ring-2"
+                className="block w-full cursor-pointer rounded-full ring-foreground ring-offset-2 outline-none hover:ring-2 focus-visible:ring-4 focus-visible:ring-ring not-focus-visible:aria-pressed:ring-2"
               >
                 <DishPhoto
                   image={item.image}
